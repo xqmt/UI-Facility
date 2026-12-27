@@ -1,9252 +1,3943 @@
--- Lynd Deobfuscator & Dumper | https://discord.gg/SRvRc2XF6s
--- processed in 30409ms
-
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local Lighting = game:GetService("Lighting")
 local TweenService = game:GetService("TweenService")
-
-local function func(arg1)
-	local tbl = {}
-
-	for i = 1, tonumber(arg1 or 12) do
-		local v1 = math.random(1, 62)
-		tbl[i] = string.sub(
-			"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
-			v1,
-			v1
-		)
-	end
-
-	return table.concat(tbl)
-end
-
 local RunService = game:GetService("RunService")
 local GuiService = game:GetService("GuiService")
 
-local function func1()
-	local LocalPlayer = Players.LocalPlayer
-
-	if not LocalPlayer then
+local function GetPlayerGui()
+	local player = Players.LocalPlayer
+	if not player then
 		Players:GetPropertyChangedSignal("LocalPlayer"):Wait()
-		LocalPlayer = Players.LocalPlayer
+		player = Players.LocalPlayer
 	end
-
-	if not LocalPlayer then
-		return nil
-	end
-
-	return
-		LocalPlayer:FindFirstChildOfClass("PlayerGui") or LocalPlayer:WaitForChild("PlayerGui", 10)
+	if not player then return nil end
+	return player:FindFirstChildOfClass("PlayerGui") or player:WaitForChild("PlayerGui", 10)
 end
 
-local function func2(arg1)
-	if arg1:IsA("ScreenGui") then
-		pcall(function()
-			arg1.OnTopOfCoreBlur = true
-		end)
-	end
-
-	if
-		pcall(function()
-			if gethui then
-				arg1.Parent = gethui()
-			elseif syn and syn.protect_gui then
-				syn.protect_gui(arg1)
-				arg1.Parent = game:GetService("CoreGui")
-			else
-				arg1.Parent = game:GetService("CoreGui")
-			end
-		end)
-			and arg1.Parent
-	then
-		return
-	end
-
-	local v1 = func1()
-
-	if v1 then
-		arg1.Parent = v1
+local function ParentGui(gui)
+	local ok = pcall(function()
+		if gethui then
+			gui.Parent = gethui()
+		elseif syn and syn.protect_gui then
+			syn.protect_gui(gui)
+			gui.Parent = game:GetService("CoreGui")
+		else
+			gui.Parent = game:GetService("CoreGui")
+		end
+	end)
+	if ok and gui.Parent then return end
+	local playerGui = GetPlayerGui()
+	if playerGui then
+		gui.Parent = playerGui
 	else
-		arg1.Parent = game:GetService("CoreGui")
+		gui.Parent = game:GetService("CoreGui")
 	end
 end
 
-local tbl = {
-	Window = Color3.fromRGB(26, 26, 28),
-	WindowAlpha = 0.012,
-	WindowBorder = Color3.fromRGB(52, 52, 56),
-	TopBar = Color3.fromRGB(31, 31, 34),
-	Section = Color3.fromRGB(29, 29, 32),
+local Theme = {
+	Window        = Color3.fromRGB(26, 26, 28),
+	WindowAlpha   = 0.012,
+	WindowBorder  = Color3.fromRGB(52, 52, 56),
+	TopBar        = Color3.fromRGB(31, 31, 34),
+	Section       = Color3.fromRGB(29, 29, 32),
 	SectionBorder = Color3.fromRGB(46, 46, 50),
-	Group = Color3.fromRGB(34, 34, 37),
-	GroupBorder = Color3.fromRGB(54, 54, 58),
-	Field = Color3.fromRGB(40, 40, 44),
-	FieldHover = Color3.fromRGB(48, 48, 52),
-	Border = Color3.fromRGB(60, 60, 65),
-	BorderSoft = Color3.fromRGB(45, 45, 49),
-	PopupBg = Color3.fromRGB(38, 38, 42),
-	PopupBorder = Color3.fromRGB(62, 62, 67),
-	Track = Color3.fromRGB(58, 58, 62),
-	Text = Color3.fromRGB(174, 174, 178),
-	TextDim = Color3.fromRGB(108, 108, 113),
-	TextBright = Color3.fromRGB(228, 228, 232),
-	TextMarked = Color3.fromRGB(198, 198, 122),
-	TextCode = Color3.fromRGB(96, 200, 96),
-	Danger = Color3.fromRGB(226, 102, 102),
-	Accent = Color3.fromRGB(232, 161, 168),
-	AccentSoft = Color3.fromRGB(240, 186, 191),
-	AccentDim = Color3.fromRGB(146, 98, 103)
+	Group         = Color3.fromRGB(34, 34, 37),
+	GroupBorder   = Color3.fromRGB(54, 54, 58),
+	Field         = Color3.fromRGB(40, 40, 44),
+	FieldHover    = Color3.fromRGB(48, 48, 52),
+	Border        = Color3.fromRGB(60, 60, 65),
+	BorderSoft    = Color3.fromRGB(45, 45, 49),
+	PopupBg       = Color3.fromRGB(38, 38, 42),
+	PopupBorder   = Color3.fromRGB(62, 62, 67),
+	Track         = Color3.fromRGB(58, 58, 62),
+	Text          = Color3.fromRGB(174, 174, 178),
+	TextDim       = Color3.fromRGB(108, 108, 113),
+	TextBright    = Color3.fromRGB(228, 228, 232),
+	TextMarked    = Color3.fromRGB(198, 198, 122),
+	TextCode      = Color3.fromRGB(96, 200, 96),
+	Danger        = Color3.fromRGB(226, 102, 102),
+	Accent        = Color3.fromRGB(232, 161, 168),
+	AccentSoft    = Color3.fromRGB(240, 186, 191),
+	AccentDim     = Color3.fromRGB(146, 98, 103),
+	Font          = Enum.Font.Gotham,
+	FontMedium    = Enum.Font.GothamMedium,
+	TextSize      = 13,
+	Radius        = 6,
+	GearIcon      = "rbxassetid://6031280882",
 }
 
-tbl.Font = Enum.Font.Gotham
-tbl.FontMedium = Enum.Font.GothamMedium
-tbl.TextSize = 13
-tbl.Radius = 6
-tbl.GearIcon = "rbxassetid://6031280882"
-
-local function func3()
-	return
-		string.format(
-			"#%02X%02X%02X",
-			math.floor(tbl.Accent.R * 255 + 0.5),
-			math.floor(tbl.Accent.G * 255 + 0.5),
-			math.floor(tbl.Accent.B * 255 + 0.5)
-		)
+local function AccentHex()
+	return string.format("#%02X%02X%02X",
+		math.floor(Theme.Accent.R * 255 + 0.5),
+		math.floor(Theme.Accent.G * 255 + 0.5),
+		math.floor(Theme.Accent.B * 255 + 0.5))
 end
 
-local tweenInfo = TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-local tweenInfo1 = TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-local tbl1 = {}
-local num = 0
-local tbl2 = {}
+local EASE      = TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local EASE_FAST = TweenInfo.new(0.10, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 
-local tbl3 = {
+local Painted = {}
+local ThemeAlpha = {}
+local ALPHA_PROPS = {
 	BackgroundColor3 = "BackgroundTransparency",
 	ImageColor3 = "ImageTransparency",
 	TextColor3 = "TextTransparency",
-	Color = "Transparency"
+	Color = "Transparency",
+}
+local ThemeIndex = {}
+local THEME_ORDER = {
+	"Window", "WindowBorder", "TopBar", "Section", "SectionBorder",
+	"Group", "GroupBorder", "Field", "FieldHover", "Border", "BorderSoft",
+	"PopupBg", "PopupBorder", "Track", "Text", "TextDim", "TextBright",
+	"TextMarked", "TextCode", "Danger", "Accent", "AccentSoft", "AccentDim",
 }
 
-local tbl4 = {}
-
-local tbl5 = {
-	"Window",
-	"WindowBorder",
-	"TopBar",
-	"Section",
-	"SectionBorder",
-	"Group",
-	"GroupBorder",
-	"Field",
-	"FieldHover",
-	"Border",
-	"BorderSoft",
-	"PopupBg",
-	"PopupBorder",
-	"Track",
-	"Text",
-	"TextDim",
-	"TextBright",
-	"TextMarked",
-	"TextCode",
-	"Danger",
-	"Accent",
-	"AccentSoft",
-	"AccentDim"
-}
-
-local function func4()
-	table.clear(tbl4)
-	for _, v1 in ipairs(tbl5) do
-		local v2 = tbl[v1]
-		if typeof(v2) == "Color3" and tbl4[tostring(v2)] == nil then
-			tbl4[tostring(v2)] = v1
+local function IndexTheme()
+	table.clear(ThemeIndex)
+	for _, key in ipairs(THEME_ORDER) do
+		local value = Theme[key]
+		if typeof(value) == "Color3" and ThemeIndex[tostring(value)] == nil then
+			ThemeIndex[tostring(value)] = key
 		end
 	end
 end
+IndexTheme()
 
-func4()
-
-local function func5(arg1, arg2)
-	local v1 = tbl1[arg1]
-
-	if not v1 then
-		v1 = {}
-		tbl1[arg1] = v1
-		num = num + 1
-	end
-
-	for k, v2 in pairs(arg2) do
-		if v2 == false then
-			v1[k] = nil
-		else
-			v1[k] = v2
-			local v3 = tbl[v2]
-
-			if v3 ~= nil then
-				pcall(function()
-					arg1[k] = v3
-				end)
-			end
-		end
-	end
-
-	return arg1
-end
-
-local tbl6 = {}
-tbl6.Theme = tbl
-tbl6.Flags = {}
-tbl6.Windows = {}
-tbl6.Connections = {}
-tbl6.Open = true
-tbl6.ToggleKey = Enum.KeyCode.RightShift
-tbl6.ToggleInput = nil
-tbl6.Binding = false
-tbl6.Registry = {}
-tbl6.Defaults = {}
-tbl6.NotificationsEnabled = true
-tbl6.NotificationLimit = 5
-tbl6.Dirty = false
-tbl6.BaseUrl = "https://raw.githubusercontent.com/FacilityHUB/UI-Facility/refs/heads/main/"
-
-tbl6.AddonPaths = {
+local Library = {}
+Library.Theme = Theme
+Library.Flags = {}
+Library.Windows = {}
+Library.Connections = {}
+Library.Open = true
+Library.ToggleKey = Enum.KeyCode.RightShift
+Library.ToggleInput = nil
+Library.Binding = false
+Library.Registry = {}
+Library.Defaults = {}
+Library.NotificationsEnabled = true
+Library.NotificationLimit = 5
+Library.Dirty = false
+Library.BaseUrl = "https://raw.githubusercontent.com/FacilityHUB/UI-Facility/refs/heads/main/"
+Library.AddonPaths = {
 	Icons = "addons/Icons.luau",
 	SaveManager = "addons/SaveManager.luau",
 	InterfaceManager = "addons/InterfaceManager.luau",
-	ThemeManager = "addons/ThemeManager.luau"
+	ThemeManager = "addons/ThemeManager.luau",
 }
+Library.Addons = {}
+Library.Painted = Painted
+Library.RepaintHooks = {}
 
-tbl6.Addons = {}
-tbl6.Painted = tbl1
-
-function tbl6.PaintedCount()
-	return num
-end
-
-tbl6.SectionTitleStyle = "inline"
-tbl6.RepaintHooks = {}
-
-function tbl6:SafeCallback(arg2, arg3, ...)
-	if not arg3 then
-		return
-	end
-
-	local v1 = table.pack(...)
+function Library:SafeCallback(label, callback, ...)
+	if not callback then return end
+	local packed = table.pack(...)
 	task.spawn(function()
-		local ok, result = pcall(arg3, table.unpack(v1, 1, v1.n))
-
-		if ok then
-			return
-		end
-
-		local str = tostring(result)
-		local _, v2 = string.find(str, ":%d+: ")
-
-		if v2 then
-			str = string.sub(str, v2 + 1)
-		end
-
-		warn("Facility | callback error in '" .. tostring(arg2) .. "': " .. tostring(result))
-		self:Error("callback error", tostring(arg2) .. " - " .. str, 7)
+		local ok, err = pcall(callback, table.unpack(packed, 1, packed.n))
+		if ok then return end
+		local message = tostring(err)
+		local _, cut = string.find(message, ":%d+: ")
+		if cut then message = string.sub(message, cut + 1) end
+		warn("Facility | callback error in '" .. tostring(label) .. "': " .. tostring(err))
+		self:Error("callback error", tostring(label) .. " - " .. message, 7)
 	end)
 end
 
-function tbl6:OnRepaint(arg2)
-	table.insert(self.RepaintHooks, arg2)
-	return arg2
+function Library:OnRepaint(callback)
+	table.insert(self.RepaintHooks, callback)
+	return callback
 end
+Library.ThemeAlpha = ThemeAlpha
+Library.Version = "2026.09.05-cursor-3"
 
-tbl6.ThemeAlpha = tbl2
-tbl6.Version = "2026.09.11-layers"
+function Library:LoadAddon(name)
+	if self.Addons[name] ~= nil then return self.Addons[name] end
 
-function tbl6:LoadAddon(name)
-	if self.Addons[name] ~= nil then
-		return self.Addons[name]
-	end
-
-	local resultRef
-	local ok, result = pcall(function()
-		local v1 = script and script.Parent
-		local v2 = v1 and (v1:FindFirstChild("addons") or v1:FindFirstChild("Addons"))
-		local v3 = v2 and v2:FindFirstChild(name)
-		return v3 and require(v3) or nil
+	local module
+	local ok, found = pcall(function()
+		local root = script and script.Parent
+		local folder = root and (root:FindFirstChild("addons") or root:FindFirstChild("Addons"))
+		local file = folder and folder:FindFirstChild(name)
+		return file and require(file) or nil
 	end)
+	if ok then module = found end
 
-	if ok then
-		resultRef = result
-	end
-
-	if resultRef == nil then
-		local v1 = self.AddonPaths[name]
-
-		if not v1 then
+	if module == nil then
+		local path = self.AddonPaths[name]
+		if not path then
 			warn("Facility | unknown addon '" .. tostring(name) .. "'")
 			return nil
 		end
-
-		local ok1, result1 = pcall(function()
-			return game:HttpGet(self.BaseUrl .. v1)
-		end)
-
-		if ok1 and type(result1) == "string" and #result1 > 0 then
-			local ok2, result2 = pcall(loadstring, result1)
-			if ok2 and type(result2) == "function" then
-				local ok3, result3 = pcall(result2)
-				if ok3 then
-					resultRef = result3
-				end
+		local fetched, source = pcall(function() return game:HttpGet(self.BaseUrl .. path) end)
+		if fetched and type(source) == "string" and #source > 0 then
+			local built, chunk = pcall(loadstring, source)
+			if built and type(chunk) == "function" then
+				local ran, value = pcall(chunk)
+				if ran then module = value end
 			end
 		end
 	end
 
-	if resultRef == nil then
+	if module == nil then
 		warn("Facility | addon '" .. tostring(name) .. "' unavailable")
 		return nil
 	end
-
-	if type(resultRef) == "function" then
-		resultRef = resultRef(self)
+	if type(module) == "function" then
+		module = module(self)
 	end
-
-	self.Addons[name] = resultRef
-	return resultRef
+	self.Addons[name] = module
+	return module
 end
 
-function tbl6:SetColor(arg2, arg3, arg4)
-	if typeof(arg3) ~= "Color3" or tbl[arg2] == nil then
-		return false
+function Library:SetColor(key, color, alpha)
+	if typeof(color) ~= "Color3" or Theme[key] == nil then return false end
+	Theme[key] = color
+	if alpha ~= nil then
+		ThemeAlpha[key] = math.clamp(alpha, 0, 1)
 	end
-
-	tbl[arg2] = arg3
-
-	if arg4 ~= nil then
-		tbl2[arg2] = math.clamp(arg4, 0, 1)
-	end
-
 	self:Repaint()
 	return true
 end
 
-function tbl6:Tag(arg2, arg3)
-	if typeof(arg2) ~= "Instance" then
-		return arg2
-	end
-	return (func5(arg2, arg3))
-end
-
-function tbl6.Untag(_, arg2)
-	if tbl1[arg2] then
-		tbl1[arg2] = nil
-		num = num - 1
-	end
-end
-
-function tbl6:Repaint()
-	if num == 0 then
+function Library:Repaint()
+	if #Painted == 0 then
 		warn("Facility | repaint registry is empty, main.luau is probably outdated")
 	end
+	IndexTheme()
+	for i = #Painted, 1, -1 do
+		local entry = Painted[i]
+		local ok = pcall(function()
+			local instance, property, key = entry[1], entry[2], entry[3]
+			instance[property] = Theme[key]
 
-	func4()
-	local tbl4 = {}
-
-	for k, v1 in pairs(tbl1) do
-		if
-			not pcall(function()
-				if not k.Parent and not k:IsA("ScreenGui") then
-					table.insert(tbl4, k)
-					return
-				end
-				for k1, v2 in pairs(v1) do
-					local v3 = tbl[v2]
-					if v3 ~= nil then
-						k[k1] = v3
-						local num = tonumber(tbl2[v2])
-						local v4 = tbl3[k1]
-
-						if num and num < 1 and num > 0 and v4 and k[v4] < 1 then
-							k[v4] = 1 - num
-						end
-					end
-				end
-			end)
-		then
-			table.insert(tbl4, k)
-		end
-	end
-
-	for _, v2 in ipairs(tbl4) do
-		tbl1[v2] = nil
-		num = num - 1
+			local alpha = ThemeAlpha[key]
+			local transparency = ALPHA_PROPS[property]
+			if alpha and transparency and instance[transparency] < 1 then
+				instance[transparency] = 1 - alpha
+			end
+		end)
+		if not ok then table.remove(Painted, i) end
 	end
 
 	self:RefreshHotkeys()
 
 	for i = #self.RepaintHooks, 1, -1 do
-		if not pcall(self.RepaintHooks[i]) then
-			table.remove(self.RepaintHooks, i)
-		end
+		local ok = pcall(self.RepaintHooks[i])
+		if not ok then table.remove(self.RepaintHooks, i) end
 	end
 end
 
-function tbl6:Register(arg2, arg3)
-	if self.Registry[arg2] then
-		warn(
-			"Facility | duplicate flag '"
-				.. tostring(arg2) .. "', the previous element will no longer be saved"
-		)
+function Library:Register(flag, entry)
+	if self.Registry[flag] then
+		warn("Facility | duplicate flag '" .. tostring(flag) .. "', the previous element will no longer be saved")
 	end
-
-	self.Registry[arg2] = arg3
-	self.Defaults[arg2] = arg3.Get()
+	self.Registry[flag] = entry
+	self.Defaults[flag] = entry.Get()
 end
 
-function tbl6:MarkDirty(arg2)
-	if arg2 and self.DirtyIgnore and self.DirtyIgnore[arg2] then
-		return
-	end
-
-	if self.Dirty then
-		return
-	end
-
+function Library:MarkDirty(flag)
+	if flag and self.DirtyIgnore and self.DirtyIgnore[flag] then return end
+	if self.Dirty then return end
 	self.Dirty = true
-
-	if self.OnDirty then
-		task.spawn(self.OnDirty, true)
-	end
+	if self.OnDirty then task.spawn(self.OnDirty, true) end
 end
 
-function tbl6:ClearDirty()
+function Library:ClearDirty()
 	self.Dirty = false
-	if self.OnDirty then
-		task.spawn(self.OnDirty, false)
-	end
+	if self.OnDirty then task.spawn(self.OnDirty, false) end
 end
 
-function tbl6.GetConfig(arg1, arg2)
-	local tbl = {}
-
-	for k, v1 in pairs(arg1.Registry) do
-		if not (arg2 and arg2[k]) then
-			local ok, result = pcall(v1.Get)
-			if ok then
-				tbl[k] = result
-			end
+function Library:GetConfig(ignore)
+	local data = {}
+	for flag, entry in pairs(self.Registry) do
+		if not (ignore and ignore[flag]) then
+			local ok, value = pcall(entry.Get)
+			if ok then data[flag] = value end
 		end
 	end
-
-	return tbl
+	return data
 end
 
-function tbl6:LoadConfig(arg2, arg3)
-	for k, v1 in pairs(arg2 or {}) do
-		local v2 = self.Registry[k]
-		if v2 and not (arg3 and arg3[k]) then
-			pcall(v2.Set, v1)
+function Library:LoadConfig(data, ignore)
+	for flag, value in pairs(data or {}) do
+		local entry = self.Registry[flag]
+		if entry and not (ignore and ignore[flag]) then
+			pcall(entry.Set, value)
 		end
 	end
 	self:ClearDirty()
 end
 
-function tbl6.CaptureDefaults(arg1)
-	for k, v1 in pairs(arg1.Registry) do
-		local ok, result = pcall(v1.Get)
-		if ok then
-			arg1.Defaults[k] = result
-		end
+function Library:CaptureDefaults()
+	for flag, entry in pairs(self.Registry) do
+		local ok, value = pcall(entry.Get)
+		if ok then self.Defaults[flag] = value end
 	end
 end
 
-function tbl6.ResetDefaults(arg1, arg2)
-	arg1:LoadConfig(arg1.Defaults, arg2)
+function Library:ResetDefaults(ignore)
+	self:LoadConfig(self.Defaults, ignore)
 end
 
-local tbl7 = {
-	Window = 0.32,
-	TopBar = 1,
-	Section = 0.55,
-	Group = 0.58,
-	Field = 0.62,
-	FieldHover = 0.62,
-	PopupBg = 0.1
-}
-
-local v1 = setmetatable({}, {__mode = "k"})
-tbl6.Glass = false
-tbl6.GlassBlur = true
-tbl6.GlassStrength = 1
-
-local function func6(arg1)
-	if v1[arg1] ~= nil then
-		return
-	end
-
-	local v2 = tbl1[arg1]
-	local v3 = v2 and v2.BackgroundColor3
-	local v4 = v3 and tbl7[v3]
-
-	if v4 then
-		if arg1:IsA("GuiObject") then
-			local BackgroundTransparency = arg1.BackgroundTransparency
-
-			if BackgroundTransparency >= 1 then
-				return
-			end
-
-			v1[arg1] = BackgroundTransparency
-
-			if v4 >= 1 then
-				arg1.BackgroundTransparency = 1
-				return
-			end
-
-			local v5 = math.clamp(v4 * (tbl6.GlassStrength or 1), 0, 0.95)
-			arg1.BackgroundTransparency = BackgroundTransparency + (1 - BackgroundTransparency) * v5
-			return
-		end
-	end
+local function Track(conn)
+	table.insert(Library.Connections, conn)
+	return conn
 end
 
-local function func7()
-	for k, v2 in pairs(v1) do
-		pcall(function()
-			k.BackgroundTransparency = v2
-		end)
-	end
-	table.clear(v1)
-end
-
-local function func8(className, arg2, arg3)
-	local instance = Instance.new(className)
-	local v2
-	local v3
-
-	for k, v1 in pairs(arg2 or {}) do
+local function New(class, props, children)
+	local inst = Instance.new(class)
+	local parent = nil
+	for k, v in pairs(props or {}) do
 		if k == "Parent" then
-			v2 = v1
-		elseif k == "ThemeTag" then
-			v3 = v1
+			parent = v
 		else
-			instance[k] = v1
-			if typeof(v1) == "Color3" then
-				local v4 = tbl4[tostring(v1)]
-				if v4 then
-					local tbl = {}
-					tbl[k] = v4
-					func5(instance, tbl)
-				end
+			inst[k] = v
+			if typeof(v) == "Color3" then
+				local key = ThemeIndex[tostring(v)]
+				if key then table.insert(Painted, { inst, k, key }) end
 			end
 		end
 	end
-
-	if v3 then
-		func5(instance, v3)
-	end
-
-	if tbl6.Glass then
-		func6(instance)
-	end
-
-	for _, v5 in ipairs(arg3 or {}) do
-		v5.Parent = instance
-	end
-
-	if v2 then
-		instance.Parent = v2
-	end
-
-	return instance
+	for _, child in ipairs(children or {}) do child.Parent = inst end
+	if parent then inst.Parent = parent end
+	return inst
 end
 
-local function func9(arg1, arg2)
-	return (func8("UICorner", {CornerRadius = UDim.new(0, arg2 or tbl.Radius), Parent = arg1}))
+local function Corner(parent, r)
+	return New("UICorner", { CornerRadius = UDim.new(0, r or Theme.Radius), Parent = parent })
 end
 
-local function func10(arg1, arg2, arg3, arg4)
-	return
-		(func8(
-			"UIStroke",
-			{
-				Color = arg2 or tbl.Border,
-				Thickness = arg3 or 1,
-				Transparency = arg4 or 0,
-				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-				Parent = arg1
-			}
-		))
+local function Stroke(parent, color, thickness, transparency)
+	return New("UIStroke", {
+		Color = color or Theme.Border,
+		Thickness = thickness or 1,
+		Transparency = transparency or 0,
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		Parent = parent,
+	})
 end
 
-local function func11(arg1, arg2, arg3, arg4, arg5)
-	return
-		(func8(
-			"UIPadding",
-			{
-				PaddingTop = UDim.new(0, arg2 or 0),
-				PaddingRight = UDim.new(0, arg3 or arg2 or 0),
-				PaddingBottom = UDim.new(0, arg4 or arg2 or 0),
-				PaddingLeft = UDim.new(0, arg5 or arg3 or arg2 or 0),
-				Parent = arg1
-			}
-		))
+local function Pad(parent, t, r, b, l)
+	return New("UIPadding", {
+		PaddingTop = UDim.new(0, t or 0),
+		PaddingRight = UDim.new(0, r or t or 0),
+		PaddingBottom = UDim.new(0, b or t or 0),
+		PaddingLeft = UDim.new(0, l or r or t or 0),
+		Parent = parent,
+	})
 end
 
-local function func12(arg1, arg2, arg3, arg4)
-	return
-		(func8(
-			"UIListLayout",
-			{
-				FillDirection = arg3 or Enum.FillDirection.Vertical,
-				Padding = UDim.new(0, arg2 or 0),
-				SortOrder = arg4 or Enum.SortOrder.LayoutOrder,
-				Parent = arg1
-			}
-		))
+local function List(parent, padding, dir, sort)
+	return New("UIListLayout", {
+		FillDirection = dir or Enum.FillDirection.Vertical,
+		Padding = UDim.new(0, padding or 0),
+		SortOrder = sort or Enum.SortOrder.LayoutOrder,
+		Parent = parent,
+	})
 end
 
-local function func13(parent, arg2, arg3, arg4, arg5)
-	local tbl1 = {
+local function Label(parent, text, color, size, font)
+	return New("TextLabel", {
 		BackgroundTransparency = 1,
-		Text = arg2,
-		TextColor3 = arg3 or tbl.Text,
-		TextSize = arg4 or tbl.TextSize,
-		Font = arg5 or tbl.Font
-	}
-
-	tbl1.TextXAlignment = Enum.TextXAlignment.Left
-	tbl1.TextYAlignment = Enum.TextYAlignment.Center
-	tbl1.RichText = true
-	tbl1.Parent = parent
-	return (func8("TextLabel", tbl1))
+		Text = text,
+		TextColor3 = color or Theme.Text,
+		TextSize = size or Theme.TextSize,
+		Font = font or Theme.Font,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextYAlignment = Enum.TextYAlignment.Center,
+		RichText = true,
+		Parent = parent,
+	})
 end
 
-local function func14(arg1, arg2, arg3)
-	local tween = TweenService:Create(arg1, arg3 or tweenInfo, arg2)
-	tween:Play()
-	return tween
+local function Tween(inst, goal, info)
+	local t = TweenService:Create(inst, info or EASE, goal)
+	t:Play()
+	return t
 end
 
-local function func15(arg1, arg2)
-	local v1 = func8(
-		"Frame",
-		{
-			Name = "Chevron",
-			Size = UDim2.fromOffset(10, 10),
-			BackgroundTransparency = 1,
-			Parent = arg1
-		}
-	)
-
+local function Chevron(parent, color)
+	local holder = New("Frame", {
+		Name = "Chevron",
+		Size = UDim2.fromOffset(10, 10),
+		BackgroundTransparency = 1,
+		Parent = parent,
+	})
 	for i = 1, 2 do
-		local v2 = func8(
-			"Frame",
-			{
-				Size = UDim2.fromOffset(7, 2),
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.new(0.5, i == 1 and -2 or 2, 0.5, 0),
-				Rotation = i == 1 and 45 or -45,
-				BackgroundColor3 = arg2 or tbl.TextDim,
-				BorderSizePixel = 0,
-				Parent = v1
-			}
-		)
-		func8("UICorner", {CornerRadius = UDim.new(0, 1), Parent = v2})
-		func8("UICorner", {CornerRadius = UDim.new(0, 1), Parent = v2})
+		local bar = New("Frame", {
+			Size = UDim2.fromOffset(7, 2),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(0.5, i == 1 and -2 or 2, 0.5, 0),
+			Rotation = i == 1 and 45 or -45,
+			BackgroundColor3 = color or Theme.TextDim,
+			BorderSizePixel = 0,
+			Parent = holder,
+		})
+		Corner(bar, 1)
 	end
-
-	return v1
+	return holder
 end
 
-local function func16(arg1)
-	if arg1.UserInputType == Enum.UserInputType.MouseButton1 then
-		return "MB1"
-	end
-
-	if arg1.UserInputType == Enum.UserInputType.MouseButton2 then
-		return "MB2"
-	end
-
-	if arg1.UserInputType == Enum.UserInputType.MouseButton3 then
-		return "MB3"
-	end
-
-	if arg1.UserInputType == Enum.UserInputType.Keyboard then
-		return arg1.KeyCode.Name
-	end
-
+local function KeyName(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then return "MB1" end
+	if input.UserInputType == Enum.UserInputType.MouseButton2 then return "MB2" end
+	if input.UserInputType == Enum.UserInputType.MouseButton3 then return "MB3" end
+	if input.UserInputType == Enum.UserInputType.Keyboard then return input.KeyCode.Name end
 	return nil
 end
 
-local function func17(arg1, arg2, arg3, arg4)
-	local connection = arg1.MouseEnter:Connect(function()
-		TweenService:Create(arg2, tweenInfo1 or tweenInfo, {BackgroundColor3 = tbl[arg4]}):Play()
-	end)
-	table.insert(tbl6.Connections, connection)
-	local connection1 = arg1.MouseLeave:Connect(function()
-		TweenService:Create(arg2, tweenInfo1 or tweenInfo, {BackgroundColor3 = tbl[arg3]}):Play()
-	end)
-	table.insert(tbl6.Connections, connection1)
+local function Hover(button, target, baseKey, hoverKey)
+	Track(button.MouseEnter:Connect(function()
+		Tween(target, { BackgroundColor3 = Theme[hoverKey] }, EASE_FAST)
+	end))
+	Track(button.MouseLeave:Connect(function()
+		Tween(target, { BackgroundColor3 = Theme[baseKey] }, EASE_FAST)
+	end))
 end
 
-local function func18(arg1, arg2)
-	local connection1
-	local connection2
-	local connection = arg1.InputBegan:Connect(function(input)
-		if
-			input.UserInputType ~= Enum.UserInputType.MouseButton1
-				and input.UserInputType ~= Enum.UserInputType.Touch
-		then
-			return
-		end
-
-		arg2(input.Position)
-
-		if connection1 then
-			connection1:Disconnect()
-		end
-
-		connection1 = UserInputService.InputChanged:Connect(function(input)
-			if
-				input.UserInputType == Enum.UserInputType.MouseMovement
-					or input.UserInputType == Enum.UserInputType.Touch
-			then
-				arg2(input.Position)
+local function BindDrag(target, callback)
+	local moveConn, endConn
+	Track(target.InputBegan:Connect(function(input)
+		if input.UserInputType ~= Enum.UserInputType.MouseButton1
+			and input.UserInputType ~= Enum.UserInputType.Touch then return end
+		callback(input.Position)
+		if moveConn then moveConn:Disconnect() end
+		moveConn = UserInputService.InputChanged:Connect(function(move)
+			if move.UserInputType == Enum.UserInputType.MouseMovement
+				or move.UserInputType == Enum.UserInputType.Touch then
+				callback(move.Position)
 			end
 		end)
-
-		if connection2 then
-			connection2:Disconnect()
-		end
-
-		connection2 = UserInputService.InputEnded:Connect(function(input1)
-			if input1.UserInputType == input.UserInputType then
-				if connection1 then
-					connection1:Disconnect()
-					connection1 = nil
-				end
-				if connection2 then
-					connection2:Disconnect()
-					connection2 = nil
-				end
+		if endConn then endConn:Disconnect() end
+		endConn = UserInputService.InputEnded:Connect(function(ended)
+			if ended.UserInputType == input.UserInputType then
+				if moveConn then moveConn:Disconnect() moveConn = nil end
+				if endConn then endConn:Disconnect() endConn = nil end
 			end
 		end)
-	end)
-	table.insert(tbl6.Connections, connection)
+	end))
 end
 
-local function func19(arg1, arg2)
-	return
-		string.format(
-			"#%02X%02X%02X%02X",
-			math.floor(arg1.R * 255 + 0.5),
-			math.floor(arg1.G * 255 + 0.5),
-			math.floor(arg1.B * 255 + 0.5),
-			math.floor(math.clamp(arg2 or 1, 0, 1) * 255 + 0.5)
-		)
+local function ToHex(color, alpha)
+	return string.format("#%02X%02X%02X%02X",
+		math.floor(color.R * 255 + 0.5),
+		math.floor(color.G * 255 + 0.5),
+		math.floor(color.B * 255 + 0.5),
+		math.floor(math.clamp(alpha or 1, 0, 1) * 255 + 0.5))
 end
 
-local function func20(arg1)
-	if typeof(arg1) == "Color3" then
-		return arg1, 1
-	end
-
-	if type(arg1) ~= "string" then
-		return nil
-	end
-
-	local v1 = string.gsub(string.gsub(arg1, "#", ""), "%s", "")
-
-	if #v1 ~= 6 and #v1 ~= 8 then
-		return nil
-	end
-
-	local num = tonumber(string.sub(v1, 1, 2), 16)
-	local num1 = tonumber(string.sub(v1, 3, 4), 16)
-	local num2 = tonumber(string.sub(v1, 5, 6), 16)
-
-	if not num or not num1 or not num2 then
-		return nil
-	end
-
-	local num3 = 255
-
-	if #v1 == 8 then
-		num3 = tonumber(string.sub(v1, 7, 8), 16) or 255
-	end
-
-	return Color3.fromRGB(num, num1, num2), num3 / 255
+local function FromHex(text)
+	if typeof(text) == "Color3" then return text, 1 end
+	if type(text) ~= "string" then return nil end
+	local hex = string.gsub(string.gsub(text, "#", ""), "%s", "")
+	if #hex ~= 6 and #hex ~= 8 then return nil end
+	local r = tonumber(string.sub(hex, 1, 2), 16)
+	local g = tonumber(string.sub(hex, 3, 4), 16)
+	local b = tonumber(string.sub(hex, 5, 6), 16)
+	if not r or not g or not b then return nil end
+	local a = 255
+	if #hex == 8 then a = tonumber(string.sub(hex, 7, 8), 16) or 255 end
+	return Color3.fromRGB(r, g, b), a / 255
 end
 
-local colorSequence = ColorSequence.new(
-	{
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 0, 0)),
-		ColorSequenceKeypoint.new(0.17, Color3.fromRGB(255, 255, 0)),
-		ColorSequenceKeypoint.new(0.33, Color3.fromRGB(0, 255, 0)),
-		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0, 255, 255)),
-		ColorSequenceKeypoint.new(0.67, Color3.fromRGB(0, 0, 255)),
-		ColorSequenceKeypoint.new(0.83, Color3.fromRGB(255, 0, 255)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 0, 0))
+local HUE_SEQUENCE = ColorSequence.new({
+	ColorSequenceKeypoint.new(0.00, Color3.fromRGB(255, 0, 0)),
+	ColorSequenceKeypoint.new(0.17, Color3.fromRGB(255, 255, 0)),
+	ColorSequenceKeypoint.new(0.33, Color3.fromRGB(0, 255, 0)),
+	ColorSequenceKeypoint.new(0.50, Color3.fromRGB(0, 255, 255)),
+	ColorSequenceKeypoint.new(0.67, Color3.fromRGB(0, 0, 255)),
+	ColorSequenceKeypoint.new(0.83, Color3.fromRGB(255, 0, 255)),
+	ColorSequenceKeypoint.new(1.00, Color3.fromRGB(255, 0, 0)),
+})
+
+local IconLib, IconTried
+
+function Library:PreloadIcons()
+	if IconTried then return IconLib end
+	IconTried = true
+	local loaded = self:LoadAddon("Icons")
+	if type(loaded) == "table" then IconLib = loaded end
+	return IconLib
+end
+
+local function ResolveIcon(icon)
+	if not icon or icon == 0 or icon == "" then return nil end
+	if type(icon) == "number" then
+		return { Image = "rbxassetid://" .. icon }
+	end
+	if type(icon) ~= "string" then return nil end
+	if string.find(icon, "rbxassetid://") == 1 or string.find(icon, "rbxasset://") == 1 then
+		return { Image = icon }
+	end
+	local lib = Library:PreloadIcons()
+	local set = lib and lib["48px"]
+	local entry = set and set[string.lower(string.match(icon, "^%s*(.-)%s*$"))]
+	if not entry or type(entry[1]) ~= "number" then return nil end
+	return {
+		Image = "rbxassetid://" .. entry[1],
+		RectSize = Vector2.new(entry[2][1], entry[2][2]),
+		RectOffset = Vector2.new(entry[3][1], entry[3][2]),
 	}
-)
-local v5
-local flag
-
-function tbl6:PreloadIcons()
-	if flag then
-		return v5
-	end
-
-	flag = true
-	local v1 = self:LoadAddon("Icons")
-
-	if type(v1) == "table" then
-		v5 = v1
-	end
-
-	return v5
 end
 
-local function func21(arg1)
-	if not arg1 or arg1 == 0 or arg1 == "" then
-		return nil
-	end
-
-	if type(arg1) == "number" then
-		return {Image = "rbxassetid://" .. arg1}
-	end
-
-	if type(arg1) ~= "string" then
-		return nil
-	end
-
-	if string.find(arg1, "rbxassetid://") ~= 1 then
-		if string.find(arg1, "rbxasset://") ~= 1 then
-			local v1 = tbl6:PreloadIcons()
-			local v2 = v1 and v1["48px"]
-			local v3 = v2 and v2[string.lower(string.match(arg1, "^%s*(.-)%s*$"))]
-
-			if not v3 or type(v3[1]) ~= "number" then
-				return nil
-			end
-
-			return
-				{
-					Image = "rbxassetid://" .. v3[1],
-					RectSize = Vector2.new(v3[2][1], v3[2][2]),
-					RectOffset = Vector2.new(v3[3][1], v3[3][2])
-				}
-		end
-	end
-
-	return {Image = arg1}
+local function StyleColor(style, fallback)
+	if typeof(style) == "Color3" then return style end
+	if type(style) ~= "string" then return fallback end
+	style = string.lower(style)
+	if style == "normal" or style == "text" then return Theme.Text end
+	if style == "dim" or style == "muted" then return Theme.TextDim end
+	if style == "bright" or style == "title" then return Theme.TextBright end
+	if style == "warning" or style == "warn" or style == "yellow" then return Theme.TextMarked end
+	if style == "danger" or style == "error" or style == "red" then return Theme.Danger end
+	if style == "success" or style == "green" then return Theme.TextCode end
+	if style == "accent" or style == "pink" then return Theme.Accent end
+	return fallback
 end
 
-local function func22(arg1, arg2)
-	if typeof(arg1) == "Color3" then
-		return arg1
-	end
+local function Disableable(api, parts, opts)
+	api.Enabled = true
 
-	if type(arg1) ~= "string" then
-		return arg2
-	end
-
-	local v1 = string.lower(arg1)
-
-	if v1 == "normal" or v1 == "text" then
-		return tbl.Text
-	end
-
-	if v1 == "dim" or v1 == "muted" then
-		return tbl.TextDim
-	end
-
-	if v1 == "bright" or v1 == "title" then
-		return tbl.TextBright
-	end
-
-	if v1 == "warning" or v1 == "warn" or v1 == "yellow" then
-		return tbl.TextMarked
-	end
-
-	if v1 == "danger" or v1 == "error" or v1 == "red" then
-		return tbl.Danger
-	end
-
-	if v1 == "success" or v1 == "green" then
-		return tbl.TextCode
-	end
-
-	if v1 ~= "accent" then
-		if v1 ~= "pink" then
-			return arg2
-		end
-	end
-
-	return tbl.Accent
-end
-
-local function func23(arg1, arg2, arg3)
-	arg1.Enabled = true
-
-	function arg1:SetEnabled(arg21)
-		local v1 = arg21 ~= false
-		self.Enabled = v1
-
-		for _, v2 in ipairs(arg2) do
+	function api:SetEnabled(state)
+		state = state ~= false
+		self.Enabled = state
+		for _, inst in ipairs(parts) do
 			pcall(function()
-				if v2:IsA("UIStroke") then
-					v2.Transparency = v1 and 0 or 0.7
+				if inst:IsA("UIStroke") then
+					inst.Transparency = state and 0 or 0.7
+				elseif inst:IsA("ImageLabel") or inst:IsA("ImageButton") then
+					inst.ImageTransparency = state and 0 or 0.6
 				else
-					if not v2:IsA("ImageLabel") then
-						if not v2:IsA("ImageButton") then
-							v2.TextTransparency = v1 and 0 or 0.6
-
-							if v2:IsA("TextBox") then
-								v2.TextEditable = v1
-							end
-
-							return
-						end
-					end
-					v2.ImageTransparency = v1 and 0 or 0.6
+					inst.TextTransparency = state and 0 or 0.6
+					if inst:IsA("TextBox") then inst.TextEditable = state end
 				end
 			end)
 		end
-
 		return self
 	end
 
-	function arg1.SetDisabled(arg1, arg2)
-		return arg1:SetEnabled(not arg2)
+	function api:SetDisabled(state)
+		return self:SetEnabled(not state)
 	end
 
-	if arg3 and arg3.Disabled then
-		arg1:SetEnabled(false)
-	end
-
-	return arg1
+	if opts and opts.Disabled then api:SetEnabled(false) end
+	return api
 end
 
-local function func24(arg1, arg2)
-	if typeof(arg1.Color) == "Color3" then
-		return arg1.Color, true
-	end
-
-	local v1 = func22(arg1.Style, nil)
-
-	if v1 then
-		return v1, true
-	end
-
-	return arg2, false
+local function LabelColor(opts, fallback)
+	if typeof(opts.Color) == "Color3" then return opts.Color, true end
+	local styled = StyleColor(opts.Style, nil)
+	if styled then return styled, true end
+	return fallback, false
 end
 
-local function func25(arg1)
-	local Flag = arg1.Flag
-
-	if Flag == nil then
-		Flag = arg1.Text
-	end
-
-	if Flag == false then
-		return nil
-	end
-
-	return Flag
+local function FlagOf(opts)
+	local flag = opts.Flag
+	if flag == nil then flag = opts.Text end
+	if flag == false then return nil end
+	return flag
 end
 
-local func30
-local func31
-local tbl8 = {}
-tbl8.__index = tbl8
+local BuildColorPicker, ColorSwatch
 
-function tbl8.Image(arg1, arg2)
-	local v1 = arg2 or {}
-	local v2 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, v1.Height or 120),
-			BackgroundColor3 = tbl.Field,
-			BorderSizePixel = 0,
-			ClipsDescendants = true,
-			Parent = arg1.Container,
-			ThemeTag = {BackgroundColor3 = "Field"}
-		}
-	)
-	func9(v2, v1.Corner or 6)
+local Elements = {}
+Elements.__index = Elements
 
-	if v1.Border ~= false then
-		func10(v2, tbl.Border)
-	end
-
-	local v3 = func8(
-		"ImageLabel",
-		{
-			Size = UDim2.fromScale(1, 1),
-			BackgroundTransparency = 1,
-			Image = v1.Image or "",
-			ScaleType = v1.ScaleType or Enum.ScaleType.Crop,
-			Parent = v2
-		}
-	)
-
-	local tbl1 = {
-		Instance = v2,
-		Image = v3,
-		Set = function(arg1, arg2)
-			v3.Image = tostring(arg2 or "")
-			return arg1
-		end,
-		SetUser = function(arg1, arg2, arg3, arg4)
-			local v1 = tonumber(arg2) or 0
-			v3.Image = string.format("rbxthumb://type=AvatarHeadShot&id=%d&w=150&h=150", v1)
-			task.spawn(function()
-				local ok, result = pcall(function()
-					return
-						Players:GetUserThumbnailAsync(
-							v1,
-							arg3 or Enum.ThumbnailType.HeadShot,
-							arg4 or Enum.ThumbnailSize.Size150x150
-						)
-				end)
-				if ok and result and result ~= "" then
-					v3.Image = result
-				end
-			end)
-			return arg1
-		end,
-		SetHeight = function(arg1, arg2)
-			v2.Size = UDim2.new(1, 0, 0, arg2)
-			return arg1
-		end,
-	}
-
-	if v1.UserId then
-		tbl1:SetUser(v1.UserId)
-	end
-
-	return tbl1
+local function NewContainer(window, frame, float)
+	return setmetatable({ Window = window, Container = frame, Float = float }, Elements)
 end
 
-function tbl8.Table(arg1, arg2)
-	local v1 = arg2 or {}
-	local v2 = v1.Columns or {"column"}
-	local v3 = math.max(#v2, 1)
-	local v4 = v1.MaxRows or 12
-	local v5 = v1.RowHeight or 18
-	local v6 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 0),
+function Elements:Divider()
+	local d = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 1),
+		BackgroundColor3 = Theme.BorderSoft,
+		BorderSizePixel = 0,
+		Parent = self.Container,
+	})
+	return d
+end
+
+local function AttachIcon(parent, icon, color, size)
+	local resolved = ResolveIcon(icon)
+	if not resolved then return nil end
+	local image = New("ImageLabel", {
+		Size = UDim2.fromOffset(size, size),
+		Position = UDim2.fromOffset(0, 1),
+		BackgroundTransparency = 1,
+		Image = resolved.Image,
+		ImageColor3 = color,
+		Parent = parent,
+	})
+	if resolved.RectOffset then image.ImageRectOffset = resolved.RectOffset end
+	if resolved.RectSize then image.ImageRectSize = resolved.RectSize end
+	return image
+end
+
+function Elements:Label(text, opts)
+	if typeof(opts) == "Color3" then opts = { Color = opts } end
+	opts = opts or {}
+	local color = opts.Color or StyleColor(opts.Style, Theme.TextDim)
+
+	local row = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Parent = self.Container,
+	})
+
+	local icon = AttachIcon(row, opts.Icon, color, 14)
+	local inset = icon and 20 or 0
+
+	local l = Label(row, tostring(text or ""), color, opts.TextSize, opts.Font)
+	l.Position = UDim2.fromOffset(inset, 0)
+	l.Size = UDim2.new(1, -inset, 0, 0)
+	l.AutomaticSize = Enum.AutomaticSize.Y
+	l.TextWrapped = true
+	l.TextYAlignment = Enum.TextYAlignment.Top
+
+	local api = { Instance = row, Text = l, Icon = icon }
+
+	local function syncVisibility()
+		if opts.KeepSpace then return end
+		row.Visible = l.Text ~= ""
+	end
+
+	function api:Set(value)
+		l.Text = tostring(value or "")
+		syncVisibility()
+	end
+	function api:SetColor(c)
+		l.TextColor3 = c
+		if icon then icon.ImageColor3 = c end
+	end
+	function api:SetStyle(style)
+		api:SetColor(StyleColor(style, Theme.TextDim))
+	end
+
+	syncVisibility()
+	return api
+end
+
+function Elements:Paragraph(opts)
+	opts = opts or {}
+	local accent = StyleColor(opts.Style, Theme.TextBright)
+	local styled = type(opts.Style) == "string" and string.lower(opts.Style) ~= "normal"
+
+	local card = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundColor3 = Theme.Group,
+		BorderSizePixel = 0,
+		Parent = self.Container,
+	})
+	Corner(card, 5)
+	local stroke = Stroke(card, styled and accent or Theme.GroupBorder, 1, styled and 0.55 or 0)
+	Pad(card, 9, 11)
+
+	local inner = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Parent = card,
+	})
+	List(inner, 4)
+
+	local head = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Parent = inner,
+	})
+	local icon = AttachIcon(head, opts.Icon, accent, 15)
+	local inset = icon and 21 or 0
+	local title = Label(head, opts.Title or "", accent, Theme.TextSize, Theme.FontMedium)
+	title.Position = UDim2.fromOffset(inset, 0)
+	title.Size = UDim2.new(1, -inset, 0, 0)
+	title.AutomaticSize = Enum.AutomaticSize.Y
+	title.TextWrapped = true
+	title.TextYAlignment = Enum.TextYAlignment.Top
+
+	local body
+	if opts.Content then
+		body = Label(inner, opts.Content, opts.ContentColor or Theme.TextDim, opts.TextSize or 12)
+		body.Size = UDim2.new(1, 0, 0, 0)
+		body.AutomaticSize = Enum.AutomaticSize.Y
+		body.TextWrapped = true
+		body.TextYAlignment = Enum.TextYAlignment.Top
+		body.LayoutOrder = 2
+	end
+
+	local api = { Instance = card, Title = title, Body = body, Icon = icon }
+	function api:Set(newOpts)
+		newOpts = newOpts or {}
+		if newOpts.Title then title.Text = newOpts.Title end
+		if newOpts.Content and body then body.Text = newOpts.Content end
+		if newOpts.Style then
+			local c = StyleColor(newOpts.Style, Theme.TextBright)
+			title.TextColor3 = c
+			if icon then icon.ImageColor3 = c end
+			stroke.Color = c
+		end
+	end
+	return api
+end
+
+local function MakeButton(parent, opts, size, order)
+	local state = { Enabled = true }
+	local btn = New("TextButton", {
+		Size = size or UDim2.new(1, 0, 0, 26),
+		BackgroundColor3 = Theme.Field,
+		AutoButtonColor = false,
+		Text = "",
+		BorderSizePixel = 0,
+		LayoutOrder = order,
+		Parent = parent,
+	})
+	Corner(btn, 5)
+	Stroke(btn, Theme.Border)
+	local text = Label(btn, opts.Text or "button", (LabelColor(opts, Theme.TextBright)))
+	text.Size = UDim2.fromScale(1, 1)
+	text.TextXAlignment = Enum.TextXAlignment.Center
+	text.TextTruncate = Enum.TextTruncate.AtEnd
+	Hover(btn, btn, "Field", "FieldHover")
+	Track(btn.Activated:Connect(function()
+		if state.Enabled == false then return end
+		Library:SafeCallback(opts.Text or "button", opts.Callback)
+	end))
+	return btn, state, text
+end
+
+function Elements:Button(opts)
+	opts = opts or {}
+	local btn, state, text = MakeButton(self.Container, opts)
+	local api = Disableable({ Instance = btn }, { text })
+	local baseSetEnabled = api.SetEnabled
+	function api:SetEnabled(value)
+		state.Enabled = value ~= false
+		return baseSetEnabled(self, value)
+	end
+	if opts.Disabled then api:SetEnabled(false) end
+	return api
+end
+
+function Elements:ButtonRow(list)
+	local row = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 26),
+		BackgroundTransparency = 1,
+		Parent = self.Container,
+	})
+	List(row, 8, Enum.FillDirection.Horizontal)
+	local n = math.max(#list, 1)
+	local buttons = {}
+	for i, opts in ipairs(list) do
+		buttons[i] = MakeButton(row, opts, UDim2.new(1 / n, -(8 * (n - 1)) / n, 1, 0), i)
+	end
+	return { Instance = row, Buttons = buttons }
+end
+
+function Elements:Split(builders)
+	local row = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Parent = self.Container,
+	})
+	local list = List(row, 12, Enum.FillDirection.Horizontal)
+	list.SortOrder = Enum.SortOrder.LayoutOrder
+
+	local count = math.max(#builders, 1)
+	local columns = {}
+	for i = 1, count do
+		local frame = New("Frame", {
+			Size = UDim2.new(1 / count, -(12 * (count - 1)) / count, 0, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
 			BackgroundTransparency = 1,
-			Parent = arg1.Container
-		}
-	)
-	func12(v6, 4)
-
-	local function func(arg1, arg2)
-		local v2 = func8(
-			"Frame",
-			{
-				Size = UDim2.new(1, 0, 0, v5),
-				BackgroundTransparency = 1,
-				LayoutOrder = arg2,
-				Parent = arg1
-			}
-		)
-		local tbl1 = {}
-
-		for i = 1, v3 do
-			local Text = tbl.Text
-			local v4 = tbl.TextSize - 1
-
-			local tbl2 = {
-				BackgroundTransparency = 1,
-				Text = "",
-				TextColor3 = Text or tbl.Text,
-				TextSize = v4 or tbl.TextSize,
-				Font = tbl.Font
-			}
-
-			tbl2.TextXAlignment = Enum.TextXAlignment.Left
-			tbl2.TextYAlignment = Enum.TextYAlignment.Center
-			tbl2.RichText = true
-			tbl2.Parent = v2
-			local v6 = func8("TextLabel", tbl2)
-			local fromScale = UDim2.fromScale
-			v6.Position = fromScale((i - 1) / v3, 0)
-			v6.Size = UDim2.new(1 / v3, -6, 1, 0)
-			v6.TextTruncate = Enum.TextTruncate.AtEnd
-
-			if i > 1 and v1.AlignRight then
-				v6.TextXAlignment = Enum.TextXAlignment.Right
-			end
-
-			tbl1[i] = v6
-		end
-
-		return v2, tbl1
+			LayoutOrder = i,
+			Parent = row,
+		})
+		List(frame, 9)
+		columns[i] = NewContainer(self.Window, frame, self.Float)
+		if type(builders[i]) == "function" then builders[i](columns[i]) end
 	end
 
-	local v8
-
-	if v1.Header ~= false then
-		local _, v7 = func(v6, 1)
-		v8 = v7
-
-		for i, v9 in ipairs(v8) do
-			v9.Text = tostring(v2[i] or "")
-			v9.TextColor3 = tbl.TextDim
-			func5(v9, {TextColor3 = "TextDim"})
-		end
-
-		func8(
-			"Frame",
-			{
-				Size = UDim2.new(1, 0, 0, 1),
-				BackgroundColor3 = tbl.BorderSoft,
-				BorderSizePixel = 0,
-				LayoutOrder = 2,
-				Parent = v6,
-				ThemeTag = {BackgroundColor3 = "BorderSoft"}
-			}
-		)
-	end
-
-	local v10 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			LayoutOrder = 3,
-			Parent = v6
-		}
-	)
-	func12(v10, 2)
-	local v11 = func13(v6, v1.EmptyText or "no data", tbl.TextDim, tbl.TextSize - 1)
-	v11.Size = UDim2.new(1, 0, 0, v5)
-	v11.LayoutOrder = 4
-	local tbl1 = {}
-
-	for i1 = 1, tonumber(v4) do
-		local v12, v13 = func(v10, i1)
-		v12.Visible = false
-		tbl1[i1] = {Frame = v12, Cells = v13}
-	end
-
-	local tbl2 = {
-		Instance = v6,
-		Rows = tbl1,
-		SetRows = function(_, arg2)
-			local v2 = arg2 or {}
-			local num = 0
-
-			for i, v3 in ipairs(tbl1) do
-				local v4 = v2[i]
-				if v4 then
-					num = num + 1
-					v3.Frame.Visible = true
-
-					for i1, cell in ipairs(v3.Cells) do
-						local v5 = v4[i1]
-						cell.Text = v5 ~= nil and tostring(v5) or ""
-						local v6 = v4.Color or v4.Colors and v4.Colors[i1]
-
-						if typeof(v6) == "Color3" then
-							cell.TextColor3 = v6
-						elseif v4.Style then
-							cell.TextColor3 = func22(v4.Style, tbl.Text)
-						end
-					end
-				else
-					v3.Frame.Visible = false
-				end
-			end
-
-			v11.Visible = num == 0
-
-			if v8 then
-				for _, v7 in ipairs(v8) do
-					v7.Visible = num > 0 or v1.KeepHeader == true
-				end
-			end
-
-			return num
-		end,
-		Clear = function(arg1)
-			return arg1:SetRows({})
-		end,
-	}
-
-	tbl2:SetRows(v1.Rows)
-	return tbl2
+	return { Instance = row, Columns = columns }
 end
 
-function tbl8.Divider(arg1)
-	return
-		(func8(
-			"Frame",
-			{
-				Size = UDim2.new(1, 0, 0, 1),
-				BackgroundColor3 = tbl.BorderSoft,
-				BorderSizePixel = 0,
-				Parent = arg1.Container,
-				ThemeTag = {BackgroundColor3 = "BorderSoft"}
-			}
-		))
+function Elements:Input(opts)
+	opts = opts or {}
+	local flag = FlagOf(opts)
+	local block = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Parent = self.Container,
+	})
+	List(block, 5)
+	if opts.Text then
+		local cap = Label(block, opts.Text, (LabelColor(opts, Theme.Text)))
+		cap.Size = UDim2.new(1, 0, 0, 15)
+	end
+	local field = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 26),
+		BackgroundColor3 = Theme.Field,
+		BorderSizePixel = 0,
+		LayoutOrder = 2,
+		Parent = block,
+	})
+	Corner(field, 5)
+	local fStroke = Stroke(field, Theme.Border)
+	local box = New("TextBox", {
+		Size = UDim2.new(1, -20, 1, 0),
+		Position = UDim2.fromOffset(10, 0),
+		BackgroundTransparency = 1,
+		Text = opts.Default or "",
+		PlaceholderText = opts.Placeholder or "",
+		PlaceholderColor3 = Theme.TextDim,
+		TextColor3 = Theme.TextBright,
+		TextSize = Theme.TextSize,
+		Font = Theme.Font,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ClearTextOnFocus = false,
+		Parent = field,
+	})
+
+	local api = Disableable({ Instance = block, Box = box }, { box }, opts)
+	function api:Get() return box.Text end
+	function api:Set(value, silent)
+		box.Text = tostring(value or "")
+		if flag then Library.Flags[flag] = box.Text end
+		if not silent then Library:SafeCallback(opts.Text or "input", opts.Callback, box.Text) end
+	end
+
+	Track(box.Focused:Connect(function()
+		Tween(fStroke, { Color = Theme.Accent }, EASE_FAST)
+	end))
+	Track(box.FocusLost:Connect(function(enter)
+		Tween(fStroke, { Color = Theme.Border }, EASE_FAST)
+		if flag then
+			Library.Flags[flag] = box.Text
+			Library:MarkDirty(flag)
+		end
+		Library:SafeCallback(opts.Text or "input", opts.Callback, box.Text, enter)
+	end))
+
+	if flag then
+		Library.Flags[flag] = box.Text
+		Library:Register(flag, {
+			Type = "Input",
+			Get = function() return box.Text end,
+			Set = function(v) api:Set(v) end,
+		})
+	end
+	return api
 end
 
-local function func26(arg1, arg2, arg3, arg4)
-	local v1 = func21(arg2)
+local function MakeHint(owner, parent, text, order)
+	local mark = Label(parent, "?", Theme.TextDim, 12)
+	mark.Size = UDim2.fromOffset(10, 18)
+	mark.TextXAlignment = Enum.TextXAlignment.Center
+	mark.LayoutOrder = order or 2
+	mark.Name = "Hint"
 
-	if not v1 then
-		return nil
+	local window = owner and owner.Window
+	local tip
+
+	local function hide()
+		if tip then tip:Destroy() tip = nil end
 	end
 
-	local v2 = func8(
-		"ImageLabel",
-		{
-			Size = UDim2.fromOffset(arg4, arg4),
-			Position = UDim2.fromOffset(0, 1),
-			BackgroundTransparency = 1,
-			Image = v1.Image,
-			ImageColor3 = arg3,
-			Parent = arg1
-		}
-	)
-
-	if v1.RectOffset then
-		v2.ImageRectOffset = v1.RectOffset
-	end
-
-	if v1.RectSize then
-		v2.ImageRectSize = v1.RectSize
-	end
-
-	return v2
-end
-
-function tbl8:Label(arg2, arg3)
-	local v1 = arg3
-
-	if typeof(arg3) == "Color3" then
-		v1 = {Color = arg3}
-	end
-
-	local v2 = v1 or {}
-	local v3 = v2.Color or func22(v2.Style, tbl.TextDim)
-	local v4 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			Parent = self.Container
-		}
-	)
-	local v5 = func26(v4, v2.Icon, v3, 14)
-	local v6 = v5 and 20 or 0
-	local v7 = func13(v4, tostring(arg2 or ""), v3, v2.TextSize, v2.Font)
-	v7.Position = UDim2.fromOffset(v6, 0)
-	v7.Size = UDim2.new(1, -v6, 0, 0)
-	v7.AutomaticSize = Enum.AutomaticSize.Y
-	v7.TextWrapped = true
-	v7.TextYAlignment = Enum.TextYAlignment.Top
-	local tbl1 = {Instance = v4, Text = v7, Icon = v5}
-
-	local function func()
-		if v2.KeepSpace then
-			return
-		end
-		v4.Visible = v7.Text ~= ""
-	end
-
-	function tbl1:Set(arg2)
-		v7.Text = tostring(arg2 or "")
-		func()
-	end
-
-	function tbl1:SetColor(textColor3)
-		v7.TextColor3 = textColor3
-		if v5 then
-			v5.ImageColor3 = textColor3
-		end
-	end
-
-	function tbl1.SetStyle(_, arg2)
-		tbl1:SetColor((func22(arg2, tbl.TextDim)))
-	end
-
-	func()
-	return tbl1
-end
-
-function tbl8.Paragraph(arg1, arg2)
-	local v1 = arg2 or {}
-	local v2 = func22(v1.Style, tbl.TextBright)
-	local v3 = type(v1.Style) == "string" and string.lower(v1.Style) ~= "normal"
-	local v4 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundColor3 = tbl.Group,
-			BorderSizePixel = 0,
-			Parent = arg1.Container,
-			ThemeTag = {BackgroundColor3 = "Group"}
-		}
-	)
-	func9(v4, 5)
-	local v5 = func10(v4, v3 and v2 or tbl.GroupBorder, 1, v3 and 0.55 or 0)
-	func11(v4, 9, 11)
-	local v6 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			Parent = v4
-		}
-	)
-	func12(v6, 4)
-	local v7 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			Parent = v6
-		}
-	)
-	local v8 = func26(v7, v1.Icon, v2, 15)
-	local v9 = v8 and 21 or 0
-	local v10 = func13(v7, v1.Title or "", v2, tbl.TextSize, tbl.FontMedium)
-	v10.Position = UDim2.fromOffset(v9, 0)
-	v10.Size = UDim2.new(1, -v9, 0, 0)
-	v10.AutomaticSize = Enum.AutomaticSize.Y
-	v10.TextWrapped = true
-	v10.TextYAlignment = Enum.TextYAlignment.Top
-	local v11
-
-	if v1.Content then
-		v11 = func13(v6, v1.Content, v1.ContentColor or tbl.TextDim, v1.TextSize or 12)
-		v11.Size = UDim2.new(1, 0, 0, 0)
-		v11.AutomaticSize = Enum.AutomaticSize.Y
-		v11.TextWrapped = true
-		v11.TextYAlignment = Enum.TextYAlignment.Top
-		v11.LayoutOrder = 2
-	end
-
-	return
-		{
-			Instance = v4,
-			Title = v10,
-			Body = v11,
-			Icon = v8,
-			Set = function(_, arg2)
-				local v1 = arg2 or {}
-
-				if v1.Title then
-					v10.Text = v1.Title
-				end
-
-				if v1.Content and v11 then
-					v11.Text = v1.Content
-				end
-
-				if v1.Style then
-					local v2 = func22(v1.Style, tbl.TextBright)
-					v10.TextColor3 = v2
-
-					if v8 then
-						v8.ImageColor3 = v2
-					end
-
-					v5.Color = v2
-				end
-			end,
-		}
-end
-
-local tbl9 = {
-	BETA = Color3.fromRGB(255, 184, 76),
-	HOT = Color3.fromRGB(255, 92, 92),
-	FIXED = Color3.fromRGB(96, 214, 140),
-	NEW = Color3.fromRGB(96, 205, 255)
-}
-
-local function func27(arg1, arg2)
-	if arg2 == nil or arg2 == false or arg2 == "" then
-		return nil
-	end
-
-	local v1 = arg2
-	local Color
-
-	if type(arg2) == "table" then
-		v1 = arg2.Text or arg2.Title or ""
-		Color = arg2.Color
-	end
-
-	local v2 = string.upper(tostring(v1))
-
-	if v2 == "" then
-		return nil
-	end
-
-	local color
-
-	if Color then
-		color = Color
-	else
-		color = tbl9[v2]
-	end
-
-	local v3 = func8(
-		"Frame",
-		{
-			Name = "Badge",
-			Size = UDim2.fromOffset(0, 15),
-			AutomaticSize = Enum.AutomaticSize.X,
-			AnchorPoint = Vector2.new(0, 0.5),
-			BackgroundColor3 = color or tbl.Accent,
-			BackgroundTransparency = 0.84,
-			BorderSizePixel = 0,
-			ZIndex = 3,
-			Parent = arg1,
-			ThemeTag = not color and {BackgroundColor3 = "Accent"} or nil
-		}
-	)
-	func9(v3, 4)
-	local v4 = func10(v3, color or tbl.Accent, 1, 0.55)
-
-	if not color then
-		tbl6:Tag(v4, {Color = "Accent"})
-	end
-
-	func11(v3, 0, 6, 0, 6)
-	local v5 = func13(v3, v2, color or tbl.Accent, 9, Enum.Font.GothamBold)
-	v5.Size = UDim2.fromScale(0, 1)
-	v5.AutomaticSize = Enum.AutomaticSize.X
-	v5.TextXAlignment = Enum.TextXAlignment.Center
-	v5.ZIndex = 3
-
-	if not color then
-		tbl6:Tag(v5, {TextColor3 = "Accent"})
-	end
-
-	return v3
-end
-
-local function func28(arg1, arg2, arg3, arg4)
-	local tbl1 = {Enabled = true}
-	local v1 = func8(
-		"TextButton",
-		{
-			Size = arg3 or UDim2.new(1, 0, 0, 26),
-			BackgroundColor3 = tbl.Field,
-			AutoButtonColor = false,
-			Text = "",
-			BorderSizePixel = 0,
-			LayoutOrder = arg4,
-			Parent = arg1,
-			ThemeTag = {BackgroundColor3 = "Field"}
-		}
-	)
-	func9(v1, 5)
-	func10(v1, tbl.Border)
-	local v2 = func13(v1, arg2.Text or "button", (func24(arg2, tbl.TextBright)))
-	v2.Size = UDim2.fromScale(1, 1)
-	v2.TextXAlignment = Enum.TextXAlignment.Center
-	v2.TextTruncate = Enum.TextTruncate.AtEnd
-	func17(v1, v1, "Field", "FieldHover")
-	local connection = v1.Activated:Connect(function()
-		if tbl1.Enabled == false then
-			return
-		end
-		tbl6:SafeCallback(arg2.Text or "button", arg2.Callback)
-	end)
-	table.insert(tbl6.Connections, connection)
-
-	function tbl1.SetBadge(arg1)
-		if tbl1.Badge then
-			tbl1.Badge:Destroy()
-			tbl1.Badge = nil
-		end
-
-		if tbl1.BadgeConn then
-			tbl1.BadgeConn:Disconnect()
-			tbl1.BadgeConn = nil
-		end
-
-		local v3 = func27(v1, arg1)
-
-		if not v3 then
-			return
-		end
-
-		tbl1.Badge = v3
-
-		local function func()
-			local v4 = math.min(v2.TextBounds.X, v1.AbsoluteSize.X)
-			v3.Position = UDim2.new(0.5, math.floor(v4 / 2) + 6, 0.5, 0)
-		end
-
-		tbl1.BadgeConn = v2:GetPropertyChangedSignal("TextBounds"):Connect(func)
-		table.insert(tbl6.Connections, tbl1.BadgeConn)
-		func()
-	end
-
-	if arg2.Badge then
-		tbl1.SetBadge(arg2.Badge)
-	end
-
-	return v1, tbl1, v2
-end
-
-function tbl8.Button(arg1, arg2)
-	local v1 = arg2 or {}
-	local v2, v3, v4 = func28(arg1.Container, v1)
-	local v5 = func23({Instance = v2}, {v4})
-	local SetEnabled = v5.SetEnabled
-
-	function v5:SetEnabled(arg2)
-		v3.Enabled = arg2 ~= false
-		return SetEnabled(self, arg2)
-	end
-
-	function v5.SetBadge(arg1, arg2)
-		v3.SetBadge(arg2)
-		return arg1
-	end
-
-	function v5.SetText(arg1, arg2)
-		v4.Text = tostring(arg2)
-		return arg1
-	end
-
-	if v1.Disabled then
-		v5:SetEnabled(false)
-	end
-
-	return v5
-end
-
-function tbl8:ButtonRow(arg2)
-	local v1 = func8(
-		"Frame",
-		{Size = UDim2.new(1, 0, 0, 26), BackgroundTransparency = 1, Parent = self.Container}
-	)
-	func12(v1, 8, Enum.FillDirection.Horizontal)
-	local v2 = math.max(#arg2, 1)
-	local tbl = {}
-
-	for i, v3 in ipairs(arg2) do
-		tbl[i] = func28(v1, v3, UDim2.new(1 / v2, -(8 * (v2 - 1)) / v2, 1, 0), i)
-	end
-
-	return {Instance = v1, Buttons = tbl}
-end
-
-function tbl8.Split(arg1, arg2)
-	local tbl = {Size = UDim2.new(1, 0, 0, 0)}
-	tbl.AutomaticSize = Enum.AutomaticSize.Y
-	tbl.BackgroundTransparency = 1
-	tbl.Parent = arg1.Container
-	local v1 = func8("Frame", tbl)
-	func12(v1, 12, Enum.FillDirection.Horizontal).SortOrder = Enum.SortOrder.LayoutOrder
-	local v2 = math.max(#arg2, 1)
-	local tbl1 = {}
-
-	for i = 1, v2 do
-		local tbl2 = {Size = UDim2.new(1 / v2, -(12 * (v2 - 1)) / v2, 0, 0)}
-		tbl2.AutomaticSize = Enum.AutomaticSize.Y
-		tbl2.BackgroundTransparency = 1
-		tbl2.LayoutOrder = i
-		tbl2.Parent = v1
-		local v3 = func8("Frame", tbl2)
-		local tbl3 = {FillDirection = Enum.FillDirection.Vertical, Padding = UDim.new(0, 9)}
-		tbl3.SortOrder = Enum.SortOrder.LayoutOrder
-		tbl3.Parent = v3
-		func8("UIListLayout", tbl3)
-		func8(
-			"UIListLayout",
-			{
-				FillDirection = Enum.FillDirection.Vertical,
-				Padding = UDim.new(0, 9),
-				SortOrder = Enum.SortOrder.LayoutOrder,
-				Parent = v3
-			}
-		)
-		tbl1[i] = setmetatable({Window = arg1.Window, Container = v3, Float = arg1.Float}, tbl8)
-
-		if type(arg2[i]) == "function" then
-			arg2[i](tbl1[i])
-		end
-	end
-
-	return {Instance = v1, Columns = tbl1}
-end
-
-function tbl8.Input(arg1, arg2)
-	local v1 = arg2 or {}
-	local v2 = func25(v1)
-	local v3 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			Parent = arg1.Container
-		}
-	)
-	func12(v3, 5)
-
-	if v1.Text then
-		func13(v3, v1.Text, (func24(v1, tbl.Text))).Size = UDim2.new(1, 0, 0, 15)
-	end
-
-	local v4 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 26),
-			BackgroundColor3 = tbl.Field,
-			BorderSizePixel = 0,
-			ClipsDescendants = true,
-			LayoutOrder = 2,
-			Parent = v3,
-			ThemeTag = {BackgroundColor3 = "Field"}
-		}
-	)
-	func9(v4, 5)
-	local v5 = func10(v4, tbl.Border)
-	local v6 = func8(
-		"TextBox",
-		{
-			Size = UDim2.new(1, -20, 1, 0),
-			Position = UDim2.fromOffset(10, 0),
-			BackgroundTransparency = 1,
-			Text = v1.Default or "",
-			PlaceholderText = v1.Placeholder or "",
-			PlaceholderColor3 = tbl.TextDim,
-			TextColor3 = tbl.TextBright,
-			TextSize = tbl.TextSize,
-			Font = tbl.Font,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			ClearTextOnFocus = false,
-			Parent = v4,
-			ThemeTag = {PlaceholderColor3 = "TextDim", TextColor3 = "TextBright"}
-		}
-	)
-	local v7 = func23({Instance = v3, Box = v6}, {v6}, v1)
-
-	function v7.Get(_)
-		return v6.Text
-	end
-
-	function v7:Set(arg2, arg3)
-		v6.Text = tostring(arg2 or "")
-
-		if v2 then
-			tbl6.Flags[v2] = v6.Text
-		end
-
-		if not arg3 then
-			tbl6:SafeCallback(v1.Text or "input", v1.Callback, v6.Text)
-		end
-	end
-
-	local connection = v6.Focused:Connect(function()
-		TweenService:Create(v5, tweenInfo1 or tweenInfo, {Color = tbl.Accent}):Play()
-	end)
-	table.insert(tbl6.Connections, connection)
-	local connection1 = v6.FocusLost:Connect(function(enterPressed)
-		TweenService:Create(v5, tweenInfo1 or tweenInfo, {Color = tbl.Border}):Play()
-
-		if v2 then
-			tbl6.Flags[v2] = v6.Text
-			tbl6:MarkDirty(v2)
-		end
-
-		tbl6:SafeCallback(v1.Text or "input", v1.Callback, v6.Text, enterPressed)
-	end)
-	table.insert(tbl6.Connections, connection1)
-
-	if v2 then
-		tbl6.Flags[v2] = v6.Text
-		tbl6:Register(
-			v2,
-			{
-				Type = "Input",
-				Get = function()
-					return v6.Text
-				end,
-				Set = function(arg1)
-					v7:Set(arg1)
-				end,
-			}
-		)
-	end
-
-	return v7
-end
-
-local function func29(arg1, arg2, arg3, arg4)
-	local v1 = func13(arg2, "?", tbl.TextDim, 12)
-	v1.Size = UDim2.fromOffset(10, 18)
-	v1.TextXAlignment = Enum.TextXAlignment.Center
-	v1.LayoutOrder = arg4 or 2
-	v1.Name = "Hint"
-	local v2 = arg1 and arg1.Window
-	local v3
-
-	local function func()
-		if v3 then
-			v3:Destroy()
-			v3 = nil
-		end
-	end
-
-	local connection = v1.MouseEnter:Connect(function()
-		if v3 then
-			v3:Destroy()
-			v3 = nil
-		end
-
-		local v4 = v2 and v2.Overlay or v1
-
-		local tbl1 = {
-			BackgroundColor3 = tbl.PopupBg,
-			Text = arg3,
-			TextColor3 = tbl.TextBright,
+	Track(mark.MouseEnter:Connect(function()
+		hide()
+		local layer = window and window.Overlay or mark
+		tip = New("TextLabel", {
+			BackgroundColor3 = Theme.PopupBg,
+			Text = text,
+			TextColor3 = Theme.TextBright,
 			TextSize = 12,
-			Font = tbl.Font,
-			TextWrapped = true
-		}
+			Font = Theme.Font,
+			TextWrapped = true,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			AutomaticSize = Enum.AutomaticSize.Y,
+			Size = UDim2.fromOffset(210, 0),
+			AnchorPoint = Vector2.new(0, 1),
+			ZIndex = 340,
+			BorderSizePixel = 0,
+			Parent = layer,
+		})
+		Pad(tip, 6, 9)
+		Corner(tip, 4)
+		Stroke(tip, Theme.PopupBorder)
 
-		tbl1.TextXAlignment = Enum.TextXAlignment.Left
-		tbl1.AutomaticSize = Enum.AutomaticSize.Y
-		tbl1.Size = UDim2.fromOffset(210, 0)
-		tbl1.AnchorPoint = Vector2.new(0, 1)
-		tbl1.ZIndex = 340
-		tbl1.BorderSizePixel = 0
-		tbl1.Parent = v4
-		tbl1.ThemeTag = {BackgroundColor3 = "PopupBg", TextColor3 = "TextBright"}
-		v3 = func8("TextLabel", tbl1)
-		local v5 = v3
-		func11(v5, 6, 9)
-		func9(v5, 4)
-		func10(v5, tbl.PopupBorder)
-
-		if v2 then
-			local v6 = math.max(v2.Scale.Scale, 0.05)
-			local v7 = (v1.AbsolutePosition.X - v2.Main.AbsolutePosition.X) / v6
-			local v8 = (v1.AbsolutePosition.Y - v2.Main.AbsolutePosition.Y) / v6
-			local v9 = v2.Main.AbsoluteSize.X / v6
-			v3.Position = UDim2.fromOffset(math.clamp(v7 + 14, 8, math.max(v9 - 218, 8)), v8 - 4)
-			return
+		if window then
+			local scale = math.max(window.Scale.Scale, 0.05)
+			local x = (mark.AbsolutePosition.X - window.Main.AbsolutePosition.X) / scale
+			local y = (mark.AbsolutePosition.Y - window.Main.AbsolutePosition.Y) / scale
+			local width = window.Main.AbsoluteSize.X / scale
+			tip.Position = UDim2.fromOffset(math.clamp(x + 14, 8, math.max(width - 218, 8)), y - 4)
+		else
+			tip.Position = UDim2.new(0, 14, 0, -4)
 		end
-
-		v3.Position = UDim2.new(0, 14, 0, -4)
-	end)
-	table.insert(tbl6.Connections, connection)
-	local connection1 = v1.MouseLeave:Connect(func)
-	table.insert(tbl6.Connections, connection1)
-	return v1
+	end))
+	Track(mark.MouseLeave:Connect(hide))
+	return mark
 end
 
-function tbl8:Toggle(arg2)
-	local v1 = arg2 or {}
-	local v2 = func25(v1)
-	local v3 = v1.Default == true
-	local v4 = func8(
-		"Frame",
-		{Size = UDim2.new(1, 0, 0, 22), BackgroundTransparency = 1, Parent = self.Container}
-	)
-	local v5 = func8(
-		"TextButton",
-		{
-			Size = UDim2.new(1, 0, 1, 0),
-			BackgroundTransparency = 1,
-			Text = "",
-			AutoButtonColor = false,
-			Parent = v4
-		}
-	)
-	local v6 = func8(
-		"Frame",
-		{
-			Size = UDim2.fromOffset(13, 13),
-			AnchorPoint = Vector2.new(0, 0.5),
-			Position = UDim2.new(0, 0, 0.5, 0),
-			BackgroundColor3 = tbl.Accent,
-			BackgroundTransparency = 1,
-			BorderSizePixel = 0,
-			Parent = v4,
-			ThemeTag = {BackgroundColor3 = "Accent"}
-		}
-	)
-	func9(v6, 3)
-	local v7 = func10(v6, tbl.Border)
-	local v8, v9 = func24(v1, tbl.Text)
-	local v10 = func13(v4, v1.Text or "toggle", v8)
-	v10.Position = UDim2.fromOffset(21, 0)
-	v10.Size = UDim2.new(1, -21, 1, 0)
-	local v11 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, -21, 1, 0),
-			Position = UDim2.fromOffset(21, 0),
-			BackgroundTransparency = 1,
-			Parent = v4
-		}
-	)
-	func12(v11, 6, Enum.FillDirection.Horizontal).VerticalAlignment = Enum.VerticalAlignment.Center
-	v10.Parent = v11
-	v10.Size = UDim2.fromOffset(0, 18)
-	v10.AutomaticSize = Enum.AutomaticSize.X
-	v10.Position = UDim2.fromOffset(0, 0)
-	v10.LayoutOrder = 1
+function Elements:Toggle(opts)
+	opts = opts or {}
+	local flag = FlagOf(opts)
+	local state = opts.Default == true
 
-	if v1.Hint then
-		func29(self, v11, v1.Hint, 2)
-	end
+	local row = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 22),
+		BackgroundTransparency = 1,
+		Parent = self.Container,
+	})
 
-	local tbl1 = {
+	local hit = New("TextButton", {
+		Size = UDim2.new(1, 0, 1, 0),
+		BackgroundTransparency = 1,
+		Text = "",
+		AutoButtonColor = false,
+		Parent = row,
+	})
+
+	local box = New("Frame", {
+		Size = UDim2.fromOffset(13, 13),
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 0, 0.5, 0),
+		BackgroundColor3 = Theme.Accent,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Parent = row,
+	})
+	Corner(box, 3)
+	local boxStroke = Stroke(box, Theme.Border)
+
+	local labelColor, customLabel = LabelColor(opts, Theme.Text)
+	local text = Label(row, opts.Text or "toggle", labelColor)
+	text.Position = UDim2.fromOffset(21, 0)
+	text.Size = UDim2.new(1, -21, 1, 0)
+
+	local left = New("Frame", {
+		Size = UDim2.new(1, -21, 1, 0),
+		Position = UDim2.fromOffset(21, 0),
+		BackgroundTransparency = 1,
+		Parent = row,
+	})
+	local leftList = List(left, 6, Enum.FillDirection.Horizontal)
+	leftList.VerticalAlignment = Enum.VerticalAlignment.Center
+	text.Parent = left
+	text.Size = UDim2.fromOffset(0, 18)
+	text.AutomaticSize = Enum.AutomaticSize.X
+	text.Position = UDim2.fromOffset(0, 0)
+	text.LayoutOrder = 1
+	if opts.Hint then MakeHint(self, left, opts.Hint, 2) end
+
+	local right = New("Frame", {
 		Size = UDim2.new(0, 0, 1, 0),
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.fromScale(1, 0)
-	}
+		Position = UDim2.fromScale(1, 0),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundTransparency = 1,
+		Parent = row,
+	})
+	local rightList = List(right, 8, Enum.FillDirection.Horizontal)
+	rightList.VerticalAlignment = Enum.VerticalAlignment.Center
+	rightList.HorizontalAlignment = Enum.HorizontalAlignment.Right
 
-	tbl1.AutomaticSize = Enum.AutomaticSize.X
-	tbl1.BackgroundTransparency = 1
-	tbl1.Parent = v4
-	local v12 = func8("Frame", tbl1)
-	local v13 = func12(v12, 8, Enum.FillDirection.Horizontal)
-	v13.VerticalAlignment = Enum.VerticalAlignment.Center
-	v13.HorizontalAlignment = Enum.HorizontalAlignment.Right
+	local owner = self
+	local function syncRow()
+		local s = math.max(owner.Window.Scale.Scale, 0.05)
+		local w = right.AbsoluteSize.X / s
+		left.Size = UDim2.new(1, -(21 + (w > 0 and w + 10 or 0)), 1, 0)
+	end
+	Track(right:GetPropertyChangedSignal("AbsoluteSize"):Connect(syncRow))
+	syncRow()
 
-	local function func()
-		local v1 = math.max(self.Window.Scale.Scale, 0.05)
-		local v2 = v12.AbsoluteSize.X / v1
-		v11.Size = UDim2.new(1, -(21 + (v2 > 0 and v2 + 10 or 0)), 1, 0)
+	local pickerCount = 0
+	local api = { Instance = row, State = state, Pickers = {} }
+
+	local function render(animate)
+		local info = animate and EASE_FAST or TweenInfo.new(0)
+		Tween(box, { BackgroundTransparency = state and 0 or 1 }, info)
+		Tween(boxStroke, { Color = state and Theme.Accent or Theme.Border }, info)
 	end
 
-	local connection = v12:GetPropertyChangedSignal("AbsoluteSize"):Connect(func)
-	table.insert(tbl6.Connections, connection)
-	func()
-	local num = 0
-	local tbl2 = {Instance = v4, State = v3, Pickers = {}}
-
-	local function func1(arg1)
-		local v1 = arg1 and tweenInfo1 or TweenInfo.new(0)
-		TweenService:Create(v6, v1 or tweenInfo, {BackgroundTransparency = v3 and 0 or 1}):Play()
-		tbl6:Tag(v7, {Color = v3 and "Accent" or "Border"})
-		TweenService:Create(v7, v1 or tweenInfo, {Color = v3 and tbl.Accent or tbl.Border}):Play()
+	function api:Set(value, silent)
+		state = value and true or false
+		api.State = state
+		if flag then
+			Library.Flags[flag] = state
+			Library:MarkDirty(flag)
+		end
+		render(true)
+		Library:RefreshHotkeys()
+		if not silent then Library:SafeCallback(opts.Text or "toggle", opts.Callback, state) end
 	end
 
-	function tbl2:Set(arg2, arg3)
-		v3 = arg2 and true or false
-		tbl2.State = v3
-
-		if v2 then
-			tbl6.Flags[v2] = v3
-			tbl6:MarkDirty(v2)
-		end
-
-		func1(true)
-		tbl6:RefreshHotkeys()
-
-		if not arg3 then
-			tbl6:SafeCallback(v1.Text or "toggle", v1.Callback, v3)
-		end
-	end
-
-	local connection1 = v5.Activated:Connect(function()
-		if tbl2.Enabled == false then
-			return
-		end
-		tbl2:Set(not v3)
-	end)
-	table.insert(tbl6.Connections, connection1)
-	local connection2 = v5.MouseEnter:Connect(function()
-		if v9 then
-			return
-		end
-		TweenService:Create(v10, tweenInfo1 or tweenInfo, {TextColor3 = tbl.TextBright}):Play()
-	end)
-	table.insert(tbl6.Connections, connection2)
-	local connection3 = v5.MouseLeave:Connect(function()
-		if v9 then
-			return
-		end
-		TweenService:Create(v10, tweenInfo1 or tweenInfo, {TextColor3 = tbl.Text}):Play()
-	end)
-	table.insert(tbl6.Connections, connection3)
-
-	function tbl2.Keybind(_, arg2)
-		local v2 = arg2 or {}
-		local Default = v2.Default
-		local v4 = func8(
-			"TextButton",
-			{
-				Size = UDim2.new(0, 0, 0, 20),
-				AutomaticSize = Enum.AutomaticSize.X,
-				BackgroundColor3 = tbl.Field,
-				AutoButtonColor = false,
-				Text = "",
-				BorderSizePixel = 0,
-				LayoutOrder = 20,
-				Parent = v12,
-				ThemeTag = {BackgroundColor3 = "Field"}
-			}
-		)
-		func9(v4, 4)
-		func10(v4, tbl.Border)
-		local v5 = func13(v4, "", tbl.TextDim, 12)
-		v5.Size = UDim2.new(0, 0, 1, 0)
-		v5.AutomaticSize = Enum.AutomaticSize.X
-		func11(v4, 0, 8)
-		local Flag = v2.Flag
-		local flag = false
-
-		local function func()
-			if flag then
-				v5.Text = 'key: <font color="' .. func3() .. '">...</font>'
-			elseif Default then
-				v5.Text = 'key: <font color="' .. func3() .. '">' .. Default .. "</font>"
-			else
-				v5.Text = "key: NONE"
-			end
-
-			if Flag then
-				tbl6.Flags[Flag] = Default or ""
-				tbl6:MarkDirty(Flag)
-			end
-
-			tbl6:RefreshHotkeys()
-		end
-
-		func()
-		tbl6:RegisterHotkey(function()
-			return
-				{Label = v1.Text or "toggle", Key = Default, Active = v3, Visible = Default ~= nil}
-		end)
-		tbl6:OnRepaint(func)
-
-		if Flag then
-			tbl6:Register(
-				Flag,
-				{
-					Type = "Keybind",
-					Get = function()
-						return Default or ""
-					end,
-					Set = function(arg1)
-						Default = arg1 ~= "" and arg1 or nil
-						flag = false
-						func()
-					end,
-				}
-			)
-		end
-
-		local connection = v4.Activated:Connect(function()
-			flag = true
-			tbl6.Binding = true
-			func()
-			TweenService:Create(v4, tweenInfo1 or tweenInfo, {BackgroundColor3 = tbl.FieldHover})
-				:Play()
-		end)
-		table.insert(tbl6.Connections, connection)
-		local connection1 = v4.MouseButton2Click:Connect(function()
-			Default = nil
-			flag = false
-			tbl6.Binding = false
-			func()
-		end)
-		table.insert(tbl6.Connections, connection1)
-		local connection2 = UserInputService.InputBegan:Connect(function(input, gameProcessed)
-			local v1 = func16(input)
-
-			if flag then
-				if input.UserInputType == Enum.UserInputType.MouseButton1 then
-					flag = false
-					tbl6.Binding = false
-					TweenService:Create(v4, tweenInfo1 or tweenInfo, {BackgroundColor3 = tbl.Field})
-						:Play()
-					func()
-					return
-				end
-
-				if input.KeyCode == Enum.KeyCode.Escape then
-					Default = nil
-				elseif v1 then
-					Default = v1
-				else
-					return
-				end
-
-				flag = false
-				tbl6.Binding = false
-				func()
-				TweenService:Create(v4, tweenInfo1 or tweenInfo, {BackgroundColor3 = tbl.Field})
-					:Play()
-				return
-			end
-
-			if gameProcessed or not Default or v1 ~= Default then
-				return
-			end
-
-			if v2.Mode == "hold" then
-				return
-			end
-
-			tbl2:Set(not v3)
-		end)
-		table.insert(tbl6.Connections, connection2)
-
-		if v2.Mode == "hold" then
-			local connection3 = UserInputService.InputEnded:Connect(function(input)
-				if Default and func16(input) == Default then
-					tbl2:Set(false)
-				end
-			end)
-			table.insert(tbl6.Connections, connection3)
-			local connection4 = UserInputService.InputBegan:Connect(function(input, gameProcessed)
-				if not gameProcessed and Default and func16(input) == Default then
-					tbl2:Set(true)
-				end
-			end)
-			table.insert(tbl6.Connections, connection4)
-		end
-
-		return tbl2
-	end
-
-	function tbl2.ColorPicker(_, arg2)
-		local v1 = arg2 or {}
-		num = num + 1
-		local v2 = func31(
-			v12,
-			{
-				Size = UDim2.fromOffset(24, 13),
-				BackgroundColor3 = v1.Default or Color3.fromRGB(255, 255, 255),
-				AutoButtonColor = false,
-				Text = "",
-				BorderSizePixel = 0,
-				LayoutOrder = num,
-				Parent = v12
-			}
-		)
-		local v3 = func30(self, v2, v1)
-		tbl2.Pickers[num] = v3
-		return tbl2
-	end
-
-	function tbl2.Gear(_, arg2)
-		local v1 = func8(
-			"ImageButton",
-			{
-				Size = UDim2.fromOffset(14, 14),
-				BackgroundTransparency = 1,
-				Image = tbl.GearIcon,
-				ImageColor3 = tbl.TextDim,
-				LayoutOrder = 30,
-				Parent = v12,
-				ThemeTag = {ImageColor3 = "TextDim"}
-			}
-		)
-		local Floating = self.Window:CreateFloating(190, false, self.Float)
-		local v2 = setmetatable(
-			{Window = self.Window, Container = Floating.Content, Float = Floating},
-			tbl8
-		)
-
-		if arg2 then
-			arg2(v2)
-		end
-
-		local connection = v1.MouseEnter:Connect(function()
-			TweenService:Create(v1, tweenInfo1 or tweenInfo, {ImageColor3 = tbl.TextBright}):Play()
-		end)
-		table.insert(tbl6.Connections, connection)
-		local connection1 = v1.MouseLeave:Connect(function()
-			TweenService:Create(v1, tweenInfo1 or tweenInfo, {ImageColor3 = tbl.TextDim}):Play()
-		end)
-		table.insert(tbl6.Connections, connection1)
-		local connection2 = v1.Activated:Connect(function()
-			self.Window:ToggleFloating(Floating, v1)
-		end)
-		table.insert(tbl6.Connections, connection2)
-		return tbl2
-	end
-
-	func23(tbl2, {v10, v7}, v1)
-
-	if v2 then
-		tbl6.Flags[v2] = v3
-		tbl6:Register(
-			v2,
-			{
-				Type = "Toggle",
-				Get = function()
-					return v3
-				end,
-				Set = function(arg1)
-					tbl2:Set(arg1 == true)
-				end,
-			}
-		)
-	end
-
-	func1(false)
-
-	if v3 then
-		tbl6:SafeCallback(v1.Text or "toggle", v1.Callback, v3)
-	end
-
-	return tbl2
-end
-
-function tbl8:Dropdown(arg2)
-	local v1 = arg2 or {}
-	local v2 = func25(v1)
-	local v3 = v1.Options or {}
-	local v4 = v1.Multi == true
-	local v5 = v4 and (v1.Default or {}) or v1.Default or v3[1]
-	local v6 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			Parent = self.Container
-		}
-	)
-	func12(v6, 5)
-	local v8
-
-	if v1.Text then
-		local v7 = func13(v6, v1.Text, (func24(v1, tbl.Text)))
-		v8 = v7
-		v7.Size = UDim2.new(1, 0, 0, 15)
-	end
-
-	local v9 = func8(
-		"TextButton",
-		{
-			Size = UDim2.new(1, 0, 0, 26),
-			BackgroundColor3 = tbl.Field,
-			AutoButtonColor = false,
-			Text = "",
-			BorderSizePixel = 0,
-			LayoutOrder = 2,
-			Parent = v6,
-			ThemeTag = {BackgroundColor3 = "Field"}
-		}
-	)
-	func9(v9, 5)
-	local v10 = func10(v9, tbl.Border)
-	local v11 = func13(v9, "", tbl.TextBright)
-	v11.Position = UDim2.fromOffset(10, 0)
-	v11.Size = UDim2.new(1, -34, 1, 0)
-	v11.TextTruncate = Enum.TextTruncate.AtEnd
-	local v12 = func15(v9, tbl.Text)
-	v12.AnchorPoint = Vector2.new(1, 0.5)
-	v12.Position = UDim2.new(1, -10, 0.5, 0)
-	local v13 = v4 and v1.Chips == true
-	local v14
-
-	if v13 then
-		local tbl1 = {Size = UDim2.new(1, 0, 0, 0)}
-		tbl1.AutomaticSize = Enum.AutomaticSize.Y
-		tbl1.BackgroundTransparency = 1
-		tbl1.LayoutOrder = 3
-		tbl1.Visible = false
-		tbl1.Parent = v6
-		v14 = func8("Frame", tbl1)
-		local v15 = func12(v14, 5, Enum.FillDirection.Horizontal)
-		v15.Wraps = true
-		v15.VerticalAlignment = Enum.VerticalAlignment.Center
-	end
-
-	local Floating = self.Window:CreateFloating(0, true, self.Float)
-	local v16 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 24),
-			BackgroundColor3 = tbl.Field,
-			BorderSizePixel = 0,
-			ClipsDescendants = true,
-			LayoutOrder = 1,
-			Visible = false,
-			ZIndex = Floating.Frame.ZIndex,
-			Parent = Floating.Content,
-			ThemeTag = {BackgroundColor3 = "Field"}
-		}
-	)
-	func9(v16, 4)
-	func10(v16, tbl.Border)
-	local v17 = func8(
-		"TextBox",
-		{
-			Size = UDim2.new(1, -16, 1, 0),
-			Position = UDim2.fromOffset(8, 0),
-			BackgroundTransparency = 1,
-			Text = "",
-			PlaceholderText = "search",
-			PlaceholderColor3 = tbl.TextDim,
-			TextColor3 = tbl.TextBright,
-			TextSize = 12,
-			Font = tbl.Font,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			ClearTextOnFocus = false,
-			ZIndex = Floating.Frame.ZIndex,
-			Parent = v16,
-			ThemeTag = {PlaceholderColor3 = "TextDim", TextColor3 = "TextBright"}
-		}
-	)
-	local v18 = func8(
-		"ScrollingFrame",
-		{
-			Size = UDim2.new(1, 0, 0, 24),
-			AutomaticCanvasSize = Enum.AutomaticSize.Y,
-			CanvasSize = UDim2.new(),
-			ScrollBarThickness = 2,
-			ScrollBarImageColor3 = tbl.AccentDim,
-			BackgroundTransparency = 1,
-			BorderSizePixel = 0,
-			LayoutOrder = 2,
-			ZIndex = Floating.Frame.ZIndex,
-			Parent = Floating.Content,
-			ThemeTag = {ScrollBarImageColor3 = "AccentDim"}
-		}
-	)
-	func12(v18, 2)
-	local tbl2 = {Instance = v6}
-	local tbl3 = {}
-
-	local function func()
-		if v4 then
-			if #v5 == 0 then
-				return v1.Empty or "none"
-			end
-
-			if v13 then
-				return #v5 .. " selected"
-			end
-
-			return table.concat(v5, ", ")
-		end
-		return tostring(v5 or v1.Empty or "none")
-	end
-
-	local function func1(arg1)
-		if v4 then
-			for _, v1 in ipairs(v5) do
-				if v1 == arg1 then
-					return true
-				end
-			end
-			return false
-		end
-		return v5 == arg1
-	end
-
-	local func3
-
-	local function func2()
-		v11.Text = func()
-
-		if func3 then
-			func3()
-		end
-
-		for k, v1 in pairs(tbl3) do
-			local flag
-
-			if v4 then
-				local v3, v6, v7 = ipairs(v5)
-				flag = false
-
-				for _, v8 in v3, v6, v7 do
-					if v8 == k then
-						flag = true
-						break
-					end
-				end
-			else
-				flag = v5 == k
-			end
-
-			tbl6:Tag(v1.Text, {TextColor3 = flag and "AccentSoft" or "Text"})
-			TweenService:Create(
-				v1.Text,
-				tweenInfo1 or tweenInfo,
-				{TextColor3 = flag and tbl.AccentSoft or tbl.Text}
-			)
-				:Play()
-		end
-
-		if v2 then
-			tbl6.Flags[v2] = v5
-			tbl6:MarkDirty(v2)
-		end
-	end
-
-	if v13 then
-		local tbl4 = {}
-		function func3()
-			for _, v2 in ipairs(tbl4) do
-				v2:Destroy()
-			end
-
-			table.clear(tbl4)
-			v14.Visible = #v5 > 0
-
-			for i, v3 in ipairs(v5) do
-				local v4 = func8(
-					"Frame",
-					{
-						Size = UDim2.fromOffset(0, 22),
-						AutomaticSize = Enum.AutomaticSize.X,
-						BackgroundColor3 = tbl.Accent,
-						BackgroundTransparency = 0.84,
-						BorderSizePixel = 0,
-						LayoutOrder = i,
-						Parent = v14,
-						ThemeTag = {BackgroundColor3 = "Accent"}
-					}
-				)
-				func8("UICorner", {CornerRadius = UDim.new(0, 11), Parent = v4})
-				func8("UICorner", {CornerRadius = UDim.new(0, 11), Parent = v4})
-				local v6 = func8(
-					"UIStroke",
-					{
-						Color = tbl.Accent or tbl.Border,
-						Thickness = 1,
-						Transparency = 0.6,
-						ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-						Parent = v4
-					}
-				)
-				tbl6:Tag(v6, {Color = "Accent"})
-				func11(v4, 0, 6, 0, 10)
-				func8(
-					"UIListLayout",
-					{
-						FillDirection = Enum.FillDirection.Horizontal
-							or Enum.FillDirection.Vertical,
-						Padding = UDim.new(0, 6),
-						SortOrder = Enum.SortOrder.LayoutOrder,
-						Parent = v4
-					}
-				).VerticalAlignment =
-					Enum.VerticalAlignment.Center
-
-				local tbl1 = {
-					BackgroundTransparency = 1,
-					Text = tostring(v3),
-					TextColor3 = tbl.AccentSoft or tbl.Text,
-					TextSize = 12,
-					Font = tbl.Font
-				}
-
-				tbl1.TextXAlignment = Enum.TextXAlignment.Left
-				tbl1.TextYAlignment = Enum.TextYAlignment.Center
-				tbl1.RichText = true
-				tbl1.Parent = v4
-				local v7 = func8("TextLabel", tbl1)
-				v7.Size = UDim2.fromScale(0, 1)
-				v7.AutomaticSize = Enum.AutomaticSize.X
-				v7.LayoutOrder = 1
-				tbl6:Tag(v7, {TextColor3 = "AccentSoft"})
-				local v8 = func8(
-					"TextButton",
-					{
-						Size = UDim2.fromOffset(14, 14),
-						BackgroundTransparency = 1,
-						AutoButtonColor = false,
-						Text = "×",
-						TextColor3 = tbl.AccentSoft,
-						TextSize = 14,
-						Font = tbl.FontMedium,
-						LayoutOrder = 2,
-						Parent = v4,
-						ThemeTag = {TextColor3 = "AccentSoft"}
-					}
-				)
-				local connection = v8.MouseEnter:Connect(function()
-					TweenService:Create(v8, tweenInfo1 or tweenInfo, {TextColor3 = tbl.Danger})
-						:Play()
-				end)
-				table.insert(tbl6.Connections, connection)
-				local connection1 = v8.MouseLeave:Connect(function()
-					TweenService:Create(v8, tweenInfo1 or tweenInfo, {TextColor3 = tbl.AccentSoft})
-						:Play()
-				end)
-				table.insert(tbl6.Connections, connection1)
-				local connection2 = v8.Activated:Connect(function()
-					if tbl2.Enabled == false then
-						return
-					end
-
-					for i, v2 in ipairs(v5) do
-						if v2 == v3 then
-							table.remove(v5, i)
-							break
-						end
-					end
-
-					func2()
-					tbl6:SafeCallback(v1.Text or "dropdown", v1.Callback, v5)
-				end)
-				table.insert(tbl6.Connections, connection2)
-				table.insert(tbl4, v4)
-			end
-		end
-	end
-
-	local function func4()
-		local v2 = v16.Visible and string.lower(v17.Text) or ""
-		local num = 0
-
-		for _, v4 in ipairs(v3) do
-			local v5 = tbl3[v4]
-			if v5 then
-				local v6 = v2 == "" or string.find(string.lower(tostring(v4)), v2, 1, true) ~= nil
-				v5.Button.Visible = v6
-
-				if v6 then
-					num = num + 1
-				end
-			end
-		end
-
-		v18.Size = UDim2.new(1, 0, 0, math.min(math.max(num, 1) * 26 - 2, v1.MaxHeight or 154))
-	end
-
-	local function func5()
-		for _, v2 in pairs(tbl3) do
-			v2.Button:Destroy()
-		end
-
-		v16.Visible = v1.Search == true or v1.Search ~= false and #v3 > 8
-		tbl3 = {}
-
-		for i, v6 in ipairs(v3) do
-			local v7 = func8(
-				"TextButton",
-				{
-					Size = UDim2.new(1, 0, 0, 24),
-					BackgroundColor3 = tbl.FieldHover,
-					BackgroundTransparency = 1,
-					AutoButtonColor = false,
-					Text = "",
-					BorderSizePixel = 0,
-					LayoutOrder = i,
-					ZIndex = Floating.Frame.ZIndex,
-					Parent = v18,
-					ThemeTag = {BackgroundColor3 = "FieldHover"}
-				}
-			)
-			func8("UICorner", {CornerRadius = UDim.new(0, 4), Parent = v7})
-			func8("UICorner", {CornerRadius = UDim.new(0, 4), Parent = v7})
-			local v8 = func13(v7, tostring(v6), tbl.Text)
-			v8.Position = UDim2.fromOffset(8, 0)
-			v8.Size = UDim2.new(1, -16, 1, 0)
-			v8.ZIndex = Floating.Frame.ZIndex
-			tbl3[v6] = {Button = v7, Text = v8}
-			local connection = v7.MouseEnter:Connect(function()
-				TweenService:Create(v7, tweenInfo1 or tweenInfo, {BackgroundTransparency = 0.4})
-					:Play()
-			end)
-			table.insert(tbl6.Connections, connection)
-			local connection1 = v7.MouseLeave:Connect(function()
-				TweenService:Create(v7, tweenInfo1 or tweenInfo, {BackgroundTransparency = 1})
-					:Play()
-			end)
-			table.insert(tbl6.Connections, connection1)
-			local connection2 = v7.Activated:Connect(function()
-				if v4 then
-					local iRef
-
-					for i, v2 in ipairs(v5) do
-						if v2 == v6 then
-							iRef = i
-							break
-						end
-					end
-
-					if iRef then
-						table.remove(v5, iRef)
-					else
-						table.insert(v5, v6)
-					end
-				else
-					v5 = v6
-					self.Window:CloseFloating()
-				end
-
-				func2()
-				tbl6:SafeCallback(v1.Text or "dropdown", v1.Callback, v5)
-			end)
-			table.insert(tbl6.Connections, connection2)
-		end
-
-		func4()
-	end
-
-	local connection = v17:GetPropertyChangedSignal("Text"):Connect(func4)
-	table.insert(tbl6.Connections, connection)
-
-	function Floating.OnOpen()
-		v17.Text = ""
-		func4()
-		tbl6:Tag(v10, {Color = "Accent"})
-		TweenService:Create(v10, tweenInfo1 or tweenInfo, {Color = tbl.Accent}):Play()
-		TweenService:Create(v12, tweenInfo1 or tweenInfo, {Rotation = 180}):Play()
-	end
-
-	function Floating.OnClose()
-		tbl6:Tag(v10, {Color = "Border"})
-		TweenService:Create(v10, tweenInfo1 or tweenInfo, {Color = tbl.Border}):Play()
-		TweenService:Create(v12, tweenInfo1 or tweenInfo, {Rotation = 0}):Play()
-	end
-
-	local connection1 = v9.Activated:Connect(function()
-		if tbl2.Enabled == false then
-			return
-		end
-		self.Window:ToggleFloating(Floating, v9, true)
-	end)
-	table.insert(tbl6.Connections, connection1)
-	func17(v9, v9, "Field", "FieldHover")
-
-	function tbl2:Set(arg2, arg3)
-		v5 = arg2
-		func2()
-
-		if not arg3 then
-			tbl6:SafeCallback(v1.Text or "dropdown", v1.Callback, v5)
-		end
-	end
-
-	function tbl2.Get(_)
-		return v5
-	end
-
-	function tbl2.SetOptions(_, arg2)
-		v3 = arg2 or {}
-		func5()
-
-		if not v4 and not func1(v5) then
-			v5 = v3[1]
-		end
-
-		func2()
-	end
-
-	func5()
-	func2()
-	func23(tbl2, {v11, v8}, v1)
-	tbl6:OnRepaint(func2)
-
-	if v2 then
-		tbl6:Register(
-			v2,
-			{
-				Type = v4 and "MultiDropdown" or "Dropdown",
-				Get = function()
-					if not v4 then
-						return v5
-					end
-
-					local tbl = {}
-
-					for i, v1 in ipairs(v5) do
-						tbl[i] = v1
-					end
-
-					return tbl
-				end,
-				Set = function(arg1)
-					local v1 = arg1
-
-					if v4 and type(arg1) ~= "table" then
-						v1 = {arg1}
-					end
-
-					tbl2:Set(v1)
-				end,
-			}
-		)
-	end
-
-	return tbl2
-end
-
-function tbl8.MultiSelect(arg1, arg2)
-	local tbl = {}
-
-	for k, v1 in pairs(arg2 or {}) do
-		tbl[k] = v1
-	end
-
-	tbl.Multi = true
-
-	if tbl.Chips == nil then
-		tbl.Chips = true
-	end
-
-	if tbl.Empty == nil then
-		tbl.Empty = tbl.Placeholder or "select..."
-	end
-
-	return arg1:Dropdown(tbl)
-end
-
-function tbl8.Slider(arg1, arg2)
-	local v1 = arg2 or {}
-	local v2 = func25(v1)
-	local v3 = v1.Min or 0
-	local v4 = v1.Max or 100
-	local v5 = v1.Decimals or 0
-	local v6 = math.clamp(v1.Default or v3, v3, v4)
-	local v7 = func8(
-		"Frame",
-		{Size = UDim2.new(1, 0, 0, 30), BackgroundTransparency = 1, Parent = arg1.Container}
-	)
-	local v8 = func8(
-		"Frame",
-		{Size = UDim2.new(1, 0, 0, 16), BackgroundTransparency = 1, Parent = v7}
-	)
-	func12(v8, 8, Enum.FillDirection.Horizontal).VerticalAlignment = Enum.VerticalAlignment.Center
-	local v9 = func13(v8, v1.Text or "slider", (func24(v1, tbl.Text)))
-	v9.Size = UDim2.fromOffset(0, 16)
-	v9.AutomaticSize = Enum.AutomaticSize.X
-	local v10 = func8(
-		"TextBox",
-		{
-			Size = UDim2.fromOffset(0, 16),
-			AutomaticSize = Enum.AutomaticSize.X,
-			BackgroundTransparency = 1,
-			Text = "",
-			TextColor3 = tbl.TextDim,
-			TextSize = 12,
-			Font = tbl.Font,
-			PlaceholderColor3 = tbl.TextDim,
-			ClearTextOnFocus = true,
-			LayoutOrder = 2,
-			Parent = v8,
-			ThemeTag = {TextColor3 = "TextDim", PlaceholderColor3 = "TextDim"}
-		}
-	)
-	local v11 = func8(
-		"TextButton",
-		{
-			Size = UDim2.new(1, 0, 0, 4),
-			Position = UDim2.new(0, 0, 0, 24),
-			BackgroundColor3 = tbl.Track,
-			AutoButtonColor = false,
-			Text = "",
-			BorderSizePixel = 0,
-			Parent = v7,
-			ThemeTag = {BackgroundColor3 = "Track"}
-		}
-	)
-	func9(v11, 2)
-	local v12 = func8(
-		"Frame",
-		{
-			Size = UDim2.fromScale(0, 1),
-			BackgroundColor3 = tbl.Accent,
-			BorderSizePixel = 0,
-			Parent = v11,
-			ThemeTag = {BackgroundColor3 = "Accent"}
-		}
-	)
-	func9(v12, 2)
-	local v13 = func8(
-		"Frame",
-		{
-			Size = UDim2.fromOffset(9, 9),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0, 0.5),
-			BackgroundColor3 = tbl.Accent,
-			BorderSizePixel = 0,
-			Parent = v11,
-			ThemeTag = {BackgroundColor3 = "Accent"}
-		}
-	)
-	func9(v13, 5)
-	local v14 = func8(
-		"TextButton",
-		{
-			Size = UDim2.new(1, 0, 0, 15),
-			Position = UDim2.new(0, 0, 0, 16),
-			BackgroundTransparency = 1,
-			AutoButtonColor = false,
-			Text = "",
-			Parent = v7
-		}
-	)
-	local tbl1 = {Instance = v7, Value = v6}
-
-	local function func(arg1)
-		if v1.ZeroText and arg1 == v3 then
-			return v1.ZeroText
-		end
-		return
-			(v5 > 0 and string.format("%." .. v5 .. "f", arg1) or tostring(math.floor(arg1 + 0.5)))
-				.. (v1.Suffix or "")
-	end
-
-	local function func1(arg1, arg2)
-		local v1 = v4 - v3 == 0 and 0 or (arg1 - v3) / (v4 - v3)
-		local v2 = arg2 and tweenInfo1 or TweenInfo.new(0)
-		local tbl = {Size = UDim2.fromScale(v1, 1)}
-		TweenService:Create(v12, v2 or tweenInfo, tbl):Play()
-		local tbl1 = {Position = UDim2.new(v1, 0, 0.5, 0)}
-		TweenService:Create(v13, v2 or tweenInfo, tbl1):Play()
-		v10.Text = func(arg1)
-	end
-
-	local connection = v10.Focused:Connect(function()
-		v10.Text = tostring(math.floor(v6 * 10 ^ v5 + 0.5) / 10 ^ v5)
-		v10.TextColor3 = tbl.TextBright
-	end)
-	table.insert(tbl6.Connections, connection)
-	local connection1 = v10.FocusLost:Connect(function(enterPressed)
-		v10.TextColor3 = tbl.TextDim
-		if enterPressed then
-			local num = tonumber(v10.Text)
-			if num then
-				tbl1:Set(num)
-			else
-				func1(v6, false)
-			end
-		else
-			func1(v6, false)
-		end
-	end)
-	table.insert(tbl6.Connections, connection1)
-
-	function tbl1:Set(arg2, arg3)
-		local v7 = math.clamp(arg2, v3, v4)
-		local v8 = v7
-
-		if v1.Step then
-			local floor = math.floor
-			local v9 = v7 - v3
-			v8 = v3 + floor(v9 / v1.Step + 0.5) * v1.Step
-		end
-
-		if v5 == 0 then
-			v8 = math.floor(v8 + 0.5)
-		end
-
-		v6 = v8
-		tbl1.Value = v8
-
-		if v2 then
-			tbl6.Flags[v2] = v8
-			tbl6:MarkDirty(v2)
-		end
-
-		func1(v8, true)
-
-		if not arg3 then
-			tbl6:SafeCallback(v1.Text or "slider", v1.Callback, v8)
-		end
-	end
-
-	local flag
-	local connection3
-	local connection4
-
-	local function func2(arg1)
-		local v1 = math.clamp(
-			(arg1 - v11.AbsolutePosition.X) / math.max(v11.AbsoluteSize.X, 1),
-			0,
-			1
-		)
-		tbl1:Set(v3 + (v4 - v3) * v1)
-	end
-
-	local connection2 = v14.InputBegan:Connect(function(input)
-		if tbl1.Enabled == false then
-			return
-		end
-
-		if
-			input.UserInputType ~= Enum.UserInputType.MouseButton1
-				and input.UserInputType ~= Enum.UserInputType.Touch
-		then
-			return
-		end
-
-		flag = true
-		local tbl = {Size = UDim2.fromOffset(11, 11)}
-		TweenService:Create(v13, tweenInfo1 or tweenInfo, tbl):Play()
-		func2(input.Position.X)
-		connection3 = UserInputService.InputChanged:Connect(function(input)
-			if
-				input.UserInputType == Enum.UserInputType.MouseMovement
-					or input.UserInputType == Enum.UserInputType.Touch
-			then
-				if flag then
-					func2(input.Position.X)
-				end
-			end
-		end)
-		connection4 = UserInputService.InputEnded:Connect(function(input1)
-			if input1.UserInputType == input.UserInputType then
-				flag = false
-				local tbl = {Size = UDim2.fromOffset(9, 9)}
-				TweenService:Create(v13, tweenInfo1 or tweenInfo, tbl):Play()
-
-				if connection3 then
-					connection3:Disconnect()
-					connection3 = nil
-				end
-
-				if connection4 then
-					connection4:Disconnect()
-					connection4 = nil
-				end
-			end
-		end)
-	end)
-	table.insert(tbl6.Connections, connection2)
-	func23(tbl1, {v9, v10}, v1)
-
-	if v2 then
-		tbl6.Flags[v2] = v6
-		tbl6:Register(
-			v2,
-			{
-				Type = "Slider",
-				Get = function()
-					return v6
-				end,
-				Set = function(arg1)
-					tbl1:Set(tonumber(arg1) or v3)
-				end,
-			}
-		)
-	end
-
-	func1(v6, false)
-	return tbl1
-end
-
-function tbl8.RangeSlider(arg1, arg2)
-	local v1 = arg2 or {}
-	local v2 = func25(v1)
-	local v3 = v1.Min or 0
-	local v4 = v1.Max or 100
-	local v5 = v1.Decimals or 0
-	local v6 = type(v1.Default) == "table" and v1.Default or {}
-	local v7 = math.clamp(v6[1] or v6.Min or v1.DefaultMin or v3, v3, v4)
-	local v8 = math.clamp(v6[2] or v6.Max or v1.DefaultMax or v4, v3, v4)
-
-	if v7 > v8 then
-		v8, v7 = v7, v8
-	end
-
-	local v9 = v7
-	local v10 = v8
-	local v11 = func8(
-		"Frame",
-		{Size = UDim2.new(1, 0, 0, 30), BackgroundTransparency = 1, Parent = arg1.Container}
-	)
-	local v12 = func8(
-		"Frame",
-		{Size = UDim2.new(1, 0, 0, 16), BackgroundTransparency = 1, Parent = v11}
-	)
-	func12(v12, 8, Enum.FillDirection.Horizontal).VerticalAlignment = Enum.VerticalAlignment.Center
-	local v13 = func13(v12, v1.Text or "range", (func24(v1, tbl.Text)))
-	v13.Size = UDim2.fromOffset(0, 16)
-	v13.AutomaticSize = Enum.AutomaticSize.X
-	local v14 = func13(v12, "", tbl.TextDim, 12)
-	v14.Size = UDim2.fromOffset(0, 16)
-	v14.AutomaticSize = Enum.AutomaticSize.X
-	v14.LayoutOrder = 2
-	tbl6:Tag(v14, {TextColor3 = "TextDim"})
-	local v15 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 4),
-			Position = UDim2.new(0, 0, 0, 24),
-			BackgroundColor3 = tbl.Track,
-			BorderSizePixel = 0,
-			Parent = v11,
-			ThemeTag = {BackgroundColor3 = "Track"}
-		}
-	)
-	func9(v15, 2)
-	local v16 = func8(
-		"Frame",
-		{
-			Size = UDim2.fromScale(0, 1),
-			BackgroundColor3 = tbl.Accent,
-			BorderSizePixel = 0,
-			Parent = v15,
-			ThemeTag = {BackgroundColor3 = "Accent"}
-		}
-	)
-	func9(v16, 2)
-
-	local function func()
-		local v1 = func8(
-			"Frame",
-			{
-				Size = UDim2.fromOffset(9, 9),
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(0, 0.5),
-				BackgroundColor3 = tbl.Accent,
-				BorderSizePixel = 0,
-				ZIndex = 2,
-				Parent = v15,
-				ThemeTag = {BackgroundColor3 = "Accent"}
-			}
-		)
-		func9(v1, 5)
-		return v1
-	end
-
-	local v17 = func()
-	local v18 = func()
-	local v19 = func8(
-		"TextButton",
-		{
-			Size = UDim2.new(1, 0, 0, 15),
-			Position = UDim2.new(0, 0, 0, 16),
-			BackgroundTransparency = 1,
-			AutoButtonColor = false,
-			Text = "",
-			Parent = v11
-		}
-	)
-	local tbl1 = {Instance = v11, Value = {v7, v8}}
-
-	local function func1(arg1)
-		return
-			(v5 > 0 and string.format("%." .. v5 .. "f", arg1) or tostring(math.floor(arg1 + 0.5)))
-				.. (v1.Suffix or "")
-	end
-
-	local function func2(arg1)
-		local v2 = math.clamp(arg1, v3, v4)
-		local v6 = v2
-
-		if v1.Step then
-			local floor = math.floor
-			local v7 = v2 - v3
-			v6 = v3 + floor(v7 / v1.Step + 0.5) * v1.Step
-		end
-
-		if v5 == 0 then
-			return math.floor(v6 + 0.5)
-		end
-
-		local v8 = 10 ^ v5
-		return math.floor(v6 * v8 + 0.5) / v8
-	end
-
-	local function func3(arg1)
-		local v1 = v4 - v3 == 0 and 1 or v4 - v3
-		local v2 = (v7 - v3) / v1
-		local v5 = (v8 - v3) / v1
-		local v6 = arg1 and tweenInfo1 or TweenInfo.new(0)
-		local tbl = {Position = UDim2.fromScale(v2, 0), Size = UDim2.fromScale(v5 - v2, 1)}
-		TweenService:Create(v16, v6 or tweenInfo, tbl):Play()
-		local tbl1 = {Position = UDim2.new(v2, 0, 0.5, 0)}
-		TweenService:Create(v17, v6 or tweenInfo, tbl1):Play()
-		local tbl2 = {Position = UDim2.new(v5, 0, 0.5, 0)}
-		TweenService:Create(v18, v6 or tweenInfo, tbl2):Play()
-		v14.Text = func1(v7) .. " - " .. func1(v8)
-	end
-
-	local function func4(arg1, arg2, arg3)
-		local v5 = func2(tonumber(arg1) or v3)
-		local v6 = v5
-		local v9 = func2(tonumber(arg2) or v4)
-		local v10 = v9
-
-		if v5 > v9 then
-			v10 = v5
-			v6 = v9
-		end
-
-		local v11 = v6 ~= v7 or v10 ~= v8
-		v7 = v6
-		v8 = v10
-		tbl1.Value = {v7, v8}
-
-		if v2 then
-			tbl6.Flags[v2] = {v7, v8}
-			if v11 then
-				tbl6:MarkDirty(v2)
-			end
-		end
-
-		func3(true)
-
-		if v11 and not arg3 then
-			tbl6:SafeCallback(v1.Text or "range", v1.Callback, v7, v8)
-		end
-	end
-
-	function tbl1:Set(arg2, arg3)
-		if type(arg2) == "table" then
-			func4(arg2[1] or arg2.Min, arg2[2] or arg2.Max, arg3)
-		end
-		return self
-	end
-
-	function tbl1.SetRange(arg1, arg2, arg3, arg4)
-		func4(arg2, arg3, arg4)
-		return arg1
-	end
-
-	function tbl1.Get(_)
-		return v7, v8
-	end
-
-	local v20
-	local connection1
-	local connection2
-
-	local function func5(arg1)
-		local v1 = math.clamp(
-			(arg1 - v15.AbsolutePosition.X) / math.max(v15.AbsoluteSize.X, 1),
-			0,
-			1
-		)
-		return v3 + (v4 - v3) * v1
-	end
-
-	local function func6(arg1)
-		local v1 = func2((func5(arg1)))
-		if v20 == "lo" then
-			local v2 = v8
-			func4(math.min(v1, v2), v2)
-		else
-			func4(v7, math.max(v1, v7))
-		end
-	end
-
-	local connection = v19.InputBegan:Connect(function(input)
-		if tbl1.Enabled == false then
-			return
-		end
-
-		if input.UserInputType == Enum.UserInputType.MouseButton2 then
-			func4(v9, v10)
-			return
-		end
-
-		if
-			input.UserInputType ~= Enum.UserInputType.MouseButton1
-				and input.UserInputType ~= Enum.UserInputType.Touch
-		then
-			return
-		end
-
-		local v1 = func5(input.Position.X)
-
-		if v7 == v8 then
-			v20 = v1 < v7 and "lo" or "hi"
-		else
-			v20 = math.abs(v1 - v7) <= math.abs(v1 - v8) and "lo" or "hi"
-		end
-
-		local v2 = v20 == "lo" and v17 or v18
-		local tbl = {Size = UDim2.fromOffset(11, 11)}
-		TweenService:Create(v2, tweenInfo1 or tweenInfo, tbl):Play()
-		func6(input.Position.X)
-		connection1 = UserInputService.InputChanged:Connect(function(input)
-			if
-				input.UserInputType == Enum.UserInputType.MouseMovement
-					or input.UserInputType == Enum.UserInputType.Touch
-			then
-				if v20 then
-					func6(input.Position.X)
-				end
-			end
-		end)
-		connection2 = UserInputService.InputEnded:Connect(function(input1)
-			if input1.UserInputType == input.UserInputType then
-				v20 = nil
-				local tbl = {Size = UDim2.fromOffset(9, 9)}
-				TweenService:Create(v17, tweenInfo1 or tweenInfo, tbl):Play()
-				local tbl1 = {Size = UDim2.fromOffset(9, 9)}
-				TweenService:Create(v18, tweenInfo1 or tweenInfo, tbl1):Play()
-
-				if connection1 then
-					connection1:Disconnect()
-					connection1 = nil
-				end
-
-				if connection2 then
-					connection2:Disconnect()
-					connection2 = nil
-				end
-			end
-		end)
-	end)
-	table.insert(tbl6.Connections, connection)
-	func23(tbl1, {v13, v14}, v1)
-
-	if v2 then
-		tbl6.Flags[v2] = {v7, v8}
-		tbl6:Register(
-			v2,
-			{
-				Type = "RangeSlider",
-				Get = function()
-					return {v7, v8}
-				end,
-				Set = function(arg1)
-					if type(arg1) == "table" then
-						func4(arg1[1] or arg1.Min, arg1[2] or arg1.Max)
-					end
-				end,
-			}
-		)
-	end
-
-	func3(false)
-	return tbl1
-end
-
-function func30(arg1, arg2, arg3)
-	local v1 = arg3 or {}
-	local v2 = func25(v1)
-	local v3 = v1.Alpha ~= false
-	local v4 = v1.Default or Color3.fromRGB(255, 255, 255)
-	local v5 = v1.DefaultAlpha or 1
-	local v6, v7, v8 = v4:ToHSV()
-	local v9 = v6
-	local v10 = v7
-	local v11 = v8
-	local Floating = arg1.Window:CreateFloating(198, false, arg1.Float)
-	local ZIndex = Floating.Frame.ZIndex
-	local v12 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 106),
-			BackgroundTransparency = 1,
-			ZIndex = ZIndex,
-			Parent = Floating.Content
-		}
-	)
-	local v13 = func8(
-		"TextButton",
-		{
-			Size = UDim2.new(1, -22, 1, 0),
-			BackgroundColor3 = Color3.fromHSV(v9, 1, 1),
-			AutoButtonColor = false,
-			Text = "",
-			BorderSizePixel = 0,
-			ZIndex = ZIndex,
-			Parent = v12
-		}
-	)
-	func9(v13, 4)
-	local v14 = func8(
-		"Frame",
-		{
-			Size = UDim2.fromScale(1, 1),
-			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-			BorderSizePixel = 0,
-			ZIndex = ZIndex,
-			Parent = v13
-		}
-	)
-	func9(v14, 4)
-	func8(
-		"UIGradient",
-		{
-			Transparency = NumberSequence.new(
-				{NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1)}
-			),
-			Parent = v14
-		}
-	)
-	local v15 = func8(
-		"Frame",
-		{
-			Size = UDim2.fromScale(1, 1),
-			BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-			ThemeTag = {BackgroundColor3 = false},
-			BorderSizePixel = 0,
-			ZIndex = ZIndex,
-			Parent = v13
-		}
-	)
-	func9(v15, 4)
-	func8(
-		"UIGradient",
-		{
-			Rotation = 90,
-			Transparency = NumberSequence.new(
-				{NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0)}
-			),
-			Parent = v15
-		}
-	)
-	local v16 = func8(
-		"Frame",
-		{
-			Size = UDim2.fromOffset(10, 10),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundTransparency = 1,
-			ZIndex = ZIndex + 1,
-			Parent = v13
-		}
-	)
-	func9(v16, 5)
-	func10(v16, Color3.fromRGB(255, 255, 255), 2)
-	local v17 = func8(
-		"TextButton",
-		{
-			Size = UDim2.new(0, 14, 1, 0),
-			AnchorPoint = Vector2.new(1, 0),
-			Position = UDim2.fromScale(1, 0),
-			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-			AutoButtonColor = false,
-			Text = "",
-			BorderSizePixel = 0,
-			ZIndex = ZIndex,
-			Parent = v12
-		}
-	)
-	func9(v17, 4)
-	func8("UIGradient", {Rotation = 90, Color = colorSequence, Parent = v17})
-	local v18 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 4, 0, 3),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(0.5, 0, 0, 0),
-			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-			BorderSizePixel = 0,
-			ZIndex = ZIndex + 1,
-			Parent = v17
-		}
-	)
-	func9(v18, 2)
-	local v20
-	local v22
-	local v21
-
-	if v3 then
-		local v19 = func8(
-			"Frame",
-			{
-				Size = UDim2.new(1, 0, 0, 10),
-				BackgroundColor3 = tbl.Track,
-				BorderSizePixel = 0,
-				LayoutOrder = 2,
-				ZIndex = ZIndex,
-				Parent = Floating.Content,
-				ThemeTag = {BackgroundColor3 = "Track"}
-			}
-		)
-		func9(v19, 3)
-		v20 = func8(
-			"TextButton",
-			{
-				Size = UDim2.fromScale(1, 1),
-				BackgroundColor3 = v4,
-				AutoButtonColor = false,
-				Text = "",
-				BorderSizePixel = 0,
-				ZIndex = ZIndex,
-				Parent = v19
-			}
-		)
-		func9(v20, 3)
-		v21 = func8(
-			"UIGradient",
-			{
-				Color = ColorSequence.new(v4),
-				Transparency = NumberSequence.new(
-					{NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0)}
-				),
-				Parent = v20
-			}
-		)
-		v22 = func8(
-			"Frame",
-			{
-				Size = UDim2.new(0, 3, 1, 4),
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.new(1, 0, 0.5, 0),
-				BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-				BorderSizePixel = 0,
-				ZIndex = ZIndex + 1,
-				Parent = v20
-			}
-		)
-		func9(v22, 2)
-	end
-
-	local v23 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 24),
-			BackgroundColor3 = tbl.Field,
-			BorderSizePixel = 0,
-			ClipsDescendants = true,
-			LayoutOrder = 3,
-			ZIndex = ZIndex,
-			Parent = Floating.Content,
-			ThemeTag = {BackgroundColor3 = "Field"}
-		}
-	)
-	func9(v23, 4)
-	local v24 = func10(v23, tbl.Border)
-	local v25 = func8(
-		"TextBox",
-		{
-			Size = UDim2.new(1, -16, 1, 0),
-			Position = UDim2.fromOffset(8, 0),
-			BackgroundTransparency = 1,
-			Text = func19(v4, v5),
-			TextColor3 = tbl.TextBright,
-			TextSize = 12,
-			Font = tbl.Font,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			ClearTextOnFocus = false,
-			ZIndex = ZIndex,
-			Parent = v23,
-			ThemeTag = {TextColor3 = "TextBright"}
-		}
-	)
-	local tbl1 = {Instance = arg2, Swatch = arg2, Color = v4, Alpha = v5}
-	local flag = false
-
-	local function func()
-		local color = Color3.fromHSV(v9, v10, v11)
-		tbl1.Color = color
-		tbl1.Alpha = v5
-		v13.BackgroundColor3 = Color3.fromHSV(v9, 1, 1)
-		v16.Position = UDim2.fromScale(v10, 1 - v11)
-		v18.Position = UDim2.new(0.5, 0, v9, 0)
-		arg2.BackgroundColor3 = color
-		arg2.BackgroundTransparency = v3 and (1 - v5) * 0.75 or 0
-
-		if v21 then
-			v21.Color = ColorSequence.new(color)
-			v22.Position = UDim2.new(v5, 0, 0.5, 0)
-		end
-
-		if not flag then
-			v25.Text = func19(color, v5)
-		end
-
-		if v2 then
-			tbl6.Flags[v2] = func19(color, v5)
-			tbl6:MarkDirty(v2)
-		end
-	end
-
-	local function func1()
-		tbl6:SafeCallback(v1.Text or "color picker", v1.Callback, Color3.fromHSV(v9, v10, v11), v5)
-	end
-
-	function tbl1:Set(arg2, arg3, arg4)
-		local v1 = arg2
-		local v2 = arg3
-		local v3, v4 = func20(arg2)
-
-		if v3 then
-			v1 = v3
-			v2 = arg3 or v4
-		end
-
-		if typeof(v1) == "Color3" then
-			local v6, v7, v8 = v1:ToHSV()
-			v9 = v6
-			v10 = v7
-			v11 = v8
-		end
-
-		if v2 then
-			v5 = math.clamp(v2, 0, 1)
-		end
-
-		func()
-
-		if not arg4 then
-			func1()
-		end
-	end
-
-	function tbl1.Get(_)
-		return Color3.fromHSV(v9, v10, v11), v5
-	end
-
-	func18(
-		v13,
-		function(arg1)
-			v10 = math.clamp(
-				(arg1.X - v13.AbsolutePosition.X) / math.max(v13.AbsoluteSize.X, 1),
-				0,
-				1
-			)
-			v11 =
-				1
-					- math.clamp(
-						(arg1.Y - v13.AbsolutePosition.Y) / math.max(v13.AbsoluteSize.Y, 1),
-						0,
-						1
-					)
-			func()
-			func1()
-		end
-	)
-	func18(
-		v17,
-		function(arg1)
-			v9 = math.clamp(
-				(arg1.Y - v17.AbsolutePosition.Y) / math.max(v17.AbsoluteSize.Y, 1),
-				0,
-				1
-			)
-			func()
-			func1()
-		end
-	)
-
-	if v20 then
-		func18(
-			v20,
-			function(arg1)
-				v5 = math.clamp(
-					(arg1.X - v20.AbsolutePosition.X) / math.max(v20.AbsoluteSize.X, 1),
-					0,
-					1
-				)
-				func()
-				func1()
-			end
-		)
-	end
-
-	local connection = v25.Focused:Connect(function()
-		flag = true
-		TweenService:Create(v24, tweenInfo1 or tweenInfo, {Color = tbl.Accent}):Play()
-	end)
-	table.insert(tbl6.Connections, connection)
-	local connection1 = v25.FocusLost:Connect(function()
-		flag = false
-		TweenService:Create(v24, tweenInfo1 or tweenInfo, {Color = tbl.Border}):Play()
-		local v1, v2 = func20(v25.Text)
-
-		if v1 then
-			tbl1:Set(v1, v2)
-		else
-			func()
-		end
-	end)
-	table.insert(tbl6.Connections, connection1)
-	local connection2 = arg2.Activated:Connect(function()
-		if tbl1.Enabled == false then
-			return
-		end
-		arg1.Window:ToggleFloating(Floating, arg2)
-	end)
-	table.insert(tbl6.Connections, connection2)
-	func23(tbl1, {}, v1)
-	tbl6:OnRepaint(func)
-
-	if v2 then
-		tbl6.Flags[v2] = func19(v4, v5)
-		tbl6:Register(
-			v2,
-			{
-				Type = "ColorPicker",
-				Get = function()
-					return func19(Color3.fromHSV(v9, v10, v11), v5)
-				end,
-				Set = function(arg1)
-					tbl1:Set(arg1)
-				end,
-			}
-		)
-	end
-
-	func()
-	return tbl1
-end
-
-function func31(_, arg2)
-	local v1 = func8("TextButton", arg2)
-	func9(v1, 3)
-	func10(v1, tbl.Border)
-	return v1
-end
-
-function tbl8.ColorPicker(arg1, arg2)
-	local v1 = arg2 or {}
-	local v2 = func8(
-		"Frame",
-		{Size = UDim2.new(1, 0, 0, 22), BackgroundTransparency = 1, Parent = arg1.Container}
-	)
-	func13(v2, v1.Text or "color", (func24(v1, tbl.Text))).Size = UDim2.new(1, -36, 1, 0)
-	local v3 = func31(
-		v2,
-		{
-			Size = UDim2.fromOffset(28, 14),
-			AnchorPoint = Vector2.new(1, 0.5),
-			Position = UDim2.new(1, 0, 0.5, 0),
-			BackgroundColor3 = v1.Default or Color3.fromRGB(255, 255, 255),
-			AutoButtonColor = false,
-			Text = "",
-			BorderSizePixel = 0,
-			Parent = v2
-		}
-	)
-	local v4 = func30(arg1, v3, v1)
-	v4.Instance = v2
-	return v4
-end
-
-function tbl8.Keybind(arg1, arg2)
-	local v1 = arg2 or {}
-	local v2 = func25(v1)
-	local Default = v1.Default
-	local v3 = func8(
-		"Frame",
-		{Size = UDim2.new(1, 0, 0, 22), BackgroundTransparency = 1, Parent = arg1.Container}
-	)
-	local v4 = func13(v3, v1.Text or "keybind", (func24(v1, tbl.Text)))
-	v4.Size = UDim2.new(1, -80, 1, 0)
-	local v5 = func8(
-		"TextButton",
-		{
+	Track(hit.Activated:Connect(function()
+		if api.Enabled == false then return end
+		api:Set(not state)
+	end))
+	Track(hit.MouseEnter:Connect(function()
+		if customLabel then return end
+		Tween(text, { TextColor3 = Theme.TextBright }, EASE_FAST)
+	end))
+	Track(hit.MouseLeave:Connect(function()
+		if customLabel then return end
+		Tween(text, { TextColor3 = Theme.Text }, EASE_FAST)
+	end))
+
+	function api:Keybind(bindOpts)
+		bindOpts = bindOpts or {}
+		local key = bindOpts.Default
+		local pill = New("TextButton", {
 			Size = UDim2.new(0, 0, 0, 20),
 			AutomaticSize = Enum.AutomaticSize.X,
-			AnchorPoint = Vector2.new(1, 0.5),
-			Position = UDim2.new(1, 0, 0.5, 0),
-			BackgroundColor3 = tbl.Field,
+			BackgroundColor3 = Theme.Field,
 			AutoButtonColor = false,
 			Text = "",
 			BorderSizePixel = 0,
-			Parent = v3,
-			ThemeTag = {BackgroundColor3 = "Field"}
-		}
-	)
-	func9(v5, 4)
-	func10(v5, tbl.Border)
-	func11(v5, 0, 8)
-	local v6 = func13(v5, "", tbl.TextDim, 12)
-	v6.Size = UDim2.new(0, 0, 1, 0)
-	v6.AutomaticSize = Enum.AutomaticSize.X
-	local tbl1
-	local flag = false
-	local flag1 = false
-	local v7 = v1.Default == true
-	local v8 = string.lower(v1.Mode or "press") == "toggle"
+			LayoutOrder = 20,
+			Parent = right,
+		})
+		Corner(pill, 4)
+		Stroke(pill, Theme.Border)
+		local pl = Label(pill, "", Theme.TextDim, 12)
+		pl.Size = UDim2.new(0, 0, 1, 0)
+		pl.AutomaticSize = Enum.AutomaticSize.X
+		Pad(pill, 0, 8)
 
-	local function func()
-		if flag then
-			v6.Text = 'key: <font color="' .. func3() .. '">...</font>'
-		elseif Default then
-			v6.Text = 'key: <font color="' .. func3() .. '">' .. Default .. "</font>"
-		else
-			v6.Text = "key: NONE"
+		local bindFlag = bindOpts.Flag
+		local listening = false
+		local function refresh()
+			if listening then
+				pl.Text = 'key: <font color="' .. AccentHex() .. '">...</font>'
+			elseif key then
+				pl.Text = 'key: <font color="' .. AccentHex() .. '">' .. key .. "</font>"
+			else
+				pl.Text = "key: NONE"
+			end
+			if bindFlag then
+				Library.Flags[bindFlag] = key or ""
+				Library:MarkDirty(bindFlag)
+			end
+			Library:RefreshHotkeys()
 		end
-	end
+		refresh()
 
-	func()
+		Library:RegisterHotkey(function()
+			return {
+				Label = opts.Text or "toggle",
+				Key = key,
+				Active = state,
+				Visible = key ~= nil,
+			}
+		end)
 
-	local function func1()
-		if v2 then
-			tbl6.Flags[v2] = Default or ""
-			tbl6:MarkDirty(v2)
+		Library:OnRepaint(refresh)
+
+		if bindFlag then
+			Library:Register(bindFlag, {
+				Type = "Keybind",
+				Get = function() return key or "" end,
+				Set = function(v)
+					key = (v ~= "" and v) or nil
+					listening = false
+					refresh()
+				end,
+			})
 		end
 
-		tbl6:RefreshHotkeys()
-		tbl6:SafeCallback(v1.Text or "keybind", v1.OnChanged, Default)
-	end
-
-	local connection = v5.Activated:Connect(function()
-		if tbl1 and tbl1.Enabled == false then
-			return
-		end
-
-		flag = true
-		tbl6.Binding = true
-		func()
-		TweenService:Create(v5, tweenInfo1 or tweenInfo, {BackgroundColor3 = tbl.FieldHover}):Play()
-	end)
-	table.insert(tbl6.Connections, connection)
-	local connection1 = v5.MouseButton2Click:Connect(function()
-		Default = nil
-		flag = false
-		tbl6.Binding = false
-		func()
-		func1()
-	end)
-	table.insert(tbl6.Connections, connection1)
-	local connection2 = UserInputService.InputBegan:Connect(function(input, gameProcessed)
-		local v2 = func16(input)
-
-		if flag then
-			if input.UserInputType == Enum.UserInputType.MouseButton1 then
-				flag = false
-				tbl6.Binding = false
-				func()
-				TweenService:Create(v5, tweenInfo1 or tweenInfo, {BackgroundColor3 = tbl.Field})
-					:Play()
+		Track(pill.Activated:Connect(function()
+			listening = true
+			Library.Binding = true
+			refresh()
+			Tween(pill, { BackgroundColor3 = Theme.FieldHover }, EASE_FAST)
+		end))
+		Track(pill.MouseButton2Click:Connect(function()
+			key = nil
+			listening = false
+			Library.Binding = false
+			refresh()
+		end))
+		Track(UserInputService.InputBegan:Connect(function(input, gpe)
+			local name = KeyName(input)
+			if listening then
+				if input.UserInputType == Enum.UserInputType.MouseButton1 then
+					listening = false
+					Library.Binding = false
+					Tween(pill, { BackgroundColor3 = Theme.Field }, EASE_FAST)
+					refresh()
+					return
+				end
+				if input.KeyCode == Enum.KeyCode.Escape then
+					key = nil
+				elseif name then
+					key = name
+				else
+					return
+				end
+				listening = false
+				Library.Binding = false
+				refresh()
+				Tween(pill, { BackgroundColor3 = Theme.Field }, EASE_FAST)
 				return
 			end
+			if gpe or not key or name ~= key then return end
+			if bindOpts.Mode == "hold" then return end
+			api:Set(not state)
+		end))
+		if bindOpts.Mode == "hold" then
+			Track(UserInputService.InputEnded:Connect(function(input)
+				if key and KeyName(input) == key then api:Set(false) end
+			end))
+			Track(UserInputService.InputBegan:Connect(function(input, gpe)
+				if not gpe and key and KeyName(input) == key then api:Set(true) end
+			end))
+		end
+		return api
+	end
 
+	function api:ColorPicker(pickerOpts)
+		pickerOpts = pickerOpts or {}
+		pickerCount = pickerCount + 1
+		local swatch = ColorSwatch(right, {
+			Size = UDim2.fromOffset(24, 13),
+			BackgroundColor3 = pickerOpts.Default or Color3.fromRGB(255, 255, 255),
+			AutoButtonColor = false,
+			Text = "",
+			BorderSizePixel = 0,
+			LayoutOrder = pickerCount,
+			Parent = right,
+		})
+		local picker = BuildColorPicker(owner, swatch, pickerOpts)
+		api.Pickers[pickerCount] = picker
+		return api
+	end
+
+	function api:Gear(builder)
+		local gear = New("ImageButton", {
+			Size = UDim2.fromOffset(14, 14),
+			BackgroundTransparency = 1,
+			Image = Theme.GearIcon,
+			ImageColor3 = Theme.TextDim,
+			LayoutOrder = 30,
+			Parent = right,
+		})
+		local panel = owner.Window:CreateFloating(190, false, owner.Float)
+		local content = NewContainer(owner.Window, panel.Content, panel)
+		if builder then builder(content) end
+		Track(gear.MouseEnter:Connect(function()
+			Tween(gear, { ImageColor3 = Theme.TextBright }, EASE_FAST)
+		end))
+		Track(gear.MouseLeave:Connect(function()
+			Tween(gear, { ImageColor3 = Theme.TextDim }, EASE_FAST)
+		end))
+		Track(gear.Activated:Connect(function()
+			owner.Window:ToggleFloating(panel, gear)
+		end))
+		return api
+	end
+
+	Disableable(api, { text, boxStroke }, opts)
+	Library:OnRepaint(function() render(false) end)
+
+	if flag then
+		Library.Flags[flag] = state
+		Library:Register(flag, {
+			Type = "Toggle",
+			Get = function() return state end,
+			Set = function(v) api:Set(v == true) end,
+		})
+	end
+	render(false)
+	if state then Library:SafeCallback(opts.Text or "toggle", opts.Callback, state) end
+	return api
+end
+
+function Elements:Dropdown(opts)
+	opts = opts or {}
+	local flag = FlagOf(opts)
+	local values = opts.Options or {}
+	local multi = opts.Multi == true
+	local selected = multi and (opts.Default or {}) or opts.Default or values[1]
+
+	local block = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Parent = self.Container,
+	})
+	local blockList = List(block, 5)
+
+	local caption
+	if opts.Text then
+		caption = Label(block, opts.Text, (LabelColor(opts, Theme.Text)))
+		caption.Size = UDim2.new(1, 0, 0, 15)
+	end
+
+	local button = New("TextButton", {
+		Size = UDim2.new(1, 0, 0, 26),
+		BackgroundColor3 = Theme.Field,
+		AutoButtonColor = false,
+		Text = "",
+		BorderSizePixel = 0,
+		LayoutOrder = 2,
+		Parent = block,
+	})
+	Corner(button, 5)
+	local bStroke = Stroke(button, Theme.Border)
+	local value = Label(button, "", Theme.TextBright)
+	value.Position = UDim2.fromOffset(10, 0)
+	value.Size = UDim2.new(1, -34, 1, 0)
+	value.TextTruncate = Enum.TextTruncate.AtEnd
+	local chev = Chevron(button, Theme.Text)
+	chev.AnchorPoint = Vector2.new(1, 0.5)
+	chev.Position = UDim2.new(1, -10, 0.5, 0)
+
+	local panel = self.Window:CreateFloating(0, true, self.Float)
+	local searchField = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 24),
+		BackgroundColor3 = Theme.Field,
+		BorderSizePixel = 0,
+		LayoutOrder = 1,
+		Visible = false,
+		ZIndex = panel.Frame.ZIndex,
+		Parent = panel.Content,
+	})
+	Corner(searchField, 4)
+	Stroke(searchField, Theme.Border)
+	local searchBox = New("TextBox", {
+		Size = UDim2.new(1, -16, 1, 0),
+		Position = UDim2.fromOffset(8, 0),
+		BackgroundTransparency = 1,
+		Text = "",
+		PlaceholderText = "search",
+		PlaceholderColor3 = Theme.TextDim,
+		TextColor3 = Theme.TextBright,
+		TextSize = 12,
+		Font = Theme.Font,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ClearTextOnFocus = false,
+		ZIndex = panel.Frame.ZIndex,
+		Parent = searchField,
+	})
+	local scroller = New("ScrollingFrame", {
+		Size = UDim2.new(1, 0, 0, 24),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		CanvasSize = UDim2.new(),
+		ScrollBarThickness = 2,
+		ScrollBarImageColor3 = Theme.AccentDim,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		LayoutOrder = 2,
+		ZIndex = panel.Frame.ZIndex,
+		Parent = panel.Content,
+	})
+	List(scroller, 2)
+
+	local api = { Instance = block }
+	local rows = {}
+
+	local function display()
+		if multi then
+			if #selected == 0 then return opts.Empty or "none" end
+			return table.concat(selected, ", ")
+		end
+		return tostring(selected or opts.Empty or "none")
+	end
+
+	local function isPicked(v)
+		if multi then
+			for _, x in ipairs(selected) do if x == v then return true end end
+			return false
+		end
+		return selected == v
+	end
+
+	local function refresh()
+		value.Text = display()
+		for v, row in pairs(rows) do
+			local picked = isPicked(v)
+			Tween(row.Text, { TextColor3 = picked and Theme.AccentSoft or Theme.Text }, EASE_FAST)
+		end
+		if flag then
+			Library.Flags[flag] = selected
+			Library:MarkDirty(flag)
+		end
+	end
+
+	local function applyFilter()
+		local query = searchField.Visible and string.lower(searchBox.Text) or ""
+		local shown = 0
+		for _, v in ipairs(values) do
+			local row = rows[v]
+			if row then
+				local visible = query == ""
+					or string.find(string.lower(tostring(v)), query, 1, true) ~= nil
+				row.Button.Visible = visible
+				if visible then shown = shown + 1 end
+			end
+		end
+		scroller.Size = UDim2.new(1, 0, 0, math.min(math.max(shown, 1) * 26 - 2, opts.MaxHeight or 154))
+	end
+
+	local function build()
+		for _, row in pairs(rows) do row.Button:Destroy() end
+		searchField.Visible = opts.Search == true or (opts.Search ~= false and #values > 8)
+		rows = {}
+		for i, v in ipairs(values) do
+			local item = New("TextButton", {
+				Size = UDim2.new(1, 0, 0, 24),
+				BackgroundColor3 = Theme.FieldHover,
+				BackgroundTransparency = 1,
+				AutoButtonColor = false,
+				Text = "",
+				BorderSizePixel = 0,
+				LayoutOrder = i,
+				ZIndex = panel.Frame.ZIndex,
+				Parent = scroller,
+			})
+			Corner(item, 4)
+			local il = Label(item, tostring(v), Theme.Text)
+			il.Position = UDim2.fromOffset(8, 0)
+			il.Size = UDim2.new(1, -16, 1, 0)
+			il.ZIndex = panel.Frame.ZIndex
+			rows[v] = { Button = item, Text = il }
+
+			Track(item.MouseEnter:Connect(function()
+				Tween(item, { BackgroundTransparency = 0.4 }, EASE_FAST)
+			end))
+			Track(item.MouseLeave:Connect(function()
+				Tween(item, { BackgroundTransparency = 1 }, EASE_FAST)
+			end))
+			Track(item.Activated:Connect(function()
+				if multi then
+					local found
+					for idx, x in ipairs(selected) do if x == v then found = idx break end end
+					if found then table.remove(selected, found) else table.insert(selected, v) end
+				else
+					selected = v
+					self.Window:CloseFloating()
+				end
+				refresh()
+				Library:SafeCallback(opts.Text or "dropdown", opts.Callback, selected)
+			end))
+		end
+		applyFilter()
+	end
+
+	Track(searchBox:GetPropertyChangedSignal("Text"):Connect(applyFilter))
+
+	panel.OnOpen = function()
+		searchBox.Text = ""
+		applyFilter()
+		Tween(bStroke, { Color = Theme.Accent }, EASE_FAST)
+		Tween(chev, { Rotation = 180 }, EASE_FAST)
+	end
+	panel.OnClose = function()
+		Tween(bStroke, { Color = Theme.Border }, EASE_FAST)
+		Tween(chev, { Rotation = 0 }, EASE_FAST)
+	end
+
+	Track(button.Activated:Connect(function()
+		if api.Enabled == false then return end
+		self.Window:ToggleFloating(panel, button, true)
+	end))
+	Hover(button, button, "Field", "FieldHover")
+
+	function api:Set(v, silent)
+		selected = v
+		refresh()
+		if not silent then Library:SafeCallback(opts.Text or "dropdown", opts.Callback, selected) end
+	end
+
+	function api:Get()
+		return selected
+	end
+
+	function api:SetOptions(newValues)
+		values = newValues or {}
+		build()
+		if not multi and not isPicked(selected) then selected = values[1] end
+		refresh()
+	end
+
+	build()
+	refresh()
+	Disableable(api, { value, caption }, opts)
+
+	Library:OnRepaint(function()
+		refresh()
+		local open = false
+		for _, panel_ in ipairs(self.Window.FloatStack) do
+			if panel_ == panel then open = true break end
+		end
+		bStroke.Color = open and Theme.Accent or Theme.Border
+		for _, bar in ipairs(chev:GetChildren()) do
+			if bar:IsA("Frame") then bar.BackgroundColor3 = Theme.TextDim end
+		end
+	end)
+
+	if flag then
+		Library:Register(flag, {
+			Type = multi and "MultiDropdown" or "Dropdown",
+			Get = function()
+				if not multi then return selected end
+				local copy = {}
+				for i, v in ipairs(selected) do copy[i] = v end
+				return copy
+			end,
+			Set = function(v)
+				if multi and type(v) ~= "table" then v = { v } end
+				api:Set(v)
+			end,
+		})
+	end
+	return api
+end
+
+function Elements:Slider(opts)
+	opts = opts or {}
+	local flag = FlagOf(opts)
+	local min = opts.Min or 0
+	local max = opts.Max or 100
+	local decimals = opts.Decimals or 0
+	local value = math.clamp(opts.Default or min, min, max)
+
+	local block = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 30),
+		BackgroundTransparency = 1,
+		Parent = self.Container,
+	})
+
+	local head = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 16),
+		BackgroundTransparency = 1,
+		Parent = block,
+	})
+	local headList = List(head, 8, Enum.FillDirection.Horizontal)
+	headList.VerticalAlignment = Enum.VerticalAlignment.Center
+
+	local name = Label(head, opts.Text or "slider", (LabelColor(opts, Theme.Text)))
+	name.Size = UDim2.fromOffset(0, 16)
+	name.AutomaticSize = Enum.AutomaticSize.X
+
+	local valueLabel = Label(head, "", Theme.TextDim, 12)
+	valueLabel.Size = UDim2.fromOffset(0, 16)
+	valueLabel.AutomaticSize = Enum.AutomaticSize.X
+	valueLabel.LayoutOrder = 2
+
+	local track = New("TextButton", {
+		Size = UDim2.new(1, 0, 0, 4),
+		Position = UDim2.new(0, 0, 0, 24),
+		BackgroundColor3 = Theme.Track,
+		AutoButtonColor = false,
+		Text = "",
+		BorderSizePixel = 0,
+		Parent = block,
+	})
+	Corner(track, 2)
+	local fill = New("Frame", {
+		Size = UDim2.fromScale(0, 1),
+		BackgroundColor3 = Theme.Accent,
+		BorderSizePixel = 0,
+		Parent = track,
+	})
+	Corner(fill, 2)
+	local knob = New("Frame", {
+		Size = UDim2.fromOffset(9, 9),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0, 0.5),
+		BackgroundColor3 = Theme.Accent,
+		BorderSizePixel = 0,
+		Parent = track,
+	})
+	Corner(knob, 5)
+
+	local hit = New("TextButton", {
+		Size = UDim2.new(1, 0, 0, 15),
+		Position = UDim2.new(0, 0, 0, 16),
+		BackgroundTransparency = 1,
+		AutoButtonColor = false,
+		Text = "",
+		Parent = block,
+	})
+
+	local api = { Instance = block, Value = value }
+
+	local function format(v)
+		if opts.ZeroText and v == min then return opts.ZeroText end
+		local s = decimals > 0 and string.format("%." .. decimals .. "f", v) or tostring(math.floor(v + 0.5))
+		return s .. (opts.Suffix or "")
+	end
+
+	local function render(v, animate)
+		local alpha = (max - min) == 0 and 0 or (v - min) / (max - min)
+		local info = animate and EASE_FAST or TweenInfo.new(0)
+		Tween(fill, { Size = UDim2.fromScale(alpha, 1) }, info)
+		Tween(knob, { Position = UDim2.new(alpha, 0, 0.5, 0) }, info)
+		valueLabel.Text = format(v)
+	end
+
+	function api:Set(v, silent)
+		v = math.clamp(v, min, max)
+		if opts.Step then v = min + math.floor((v - min) / opts.Step + 0.5) * opts.Step end
+		if decimals == 0 then v = math.floor(v + 0.5) end
+		value = v
+		api.Value = v
+		if flag then
+			Library.Flags[flag] = v
+			Library:MarkDirty(flag)
+		end
+		render(v, true)
+		if not silent then Library:SafeCallback(opts.Text or "slider", opts.Callback, v) end
+	end
+
+	local dragging, moveConn, endConn
+
+	local function fromX(x)
+		local alpha = math.clamp((x - track.AbsolutePosition.X) / math.max(track.AbsoluteSize.X, 1), 0, 1)
+		api:Set(min + (max - min) * alpha)
+	end
+
+	Track(hit.InputBegan:Connect(function(input)
+		if api.Enabled == false then return end
+		if input.UserInputType ~= Enum.UserInputType.MouseButton1
+			and input.UserInputType ~= Enum.UserInputType.Touch then return end
+		dragging = true
+		Tween(knob, { Size = UDim2.fromOffset(11, 11) }, EASE_FAST)
+		fromX(input.Position.X)
+		moveConn = UserInputService.InputChanged:Connect(function(move)
+			if move.UserInputType == Enum.UserInputType.MouseMovement
+				or move.UserInputType == Enum.UserInputType.Touch then
+				if dragging then fromX(move.Position.X) end
+			end
+		end)
+		endConn = UserInputService.InputEnded:Connect(function(ended)
+			if ended.UserInputType == input.UserInputType then
+				dragging = false
+				Tween(knob, { Size = UDim2.fromOffset(9, 9) }, EASE_FAST)
+				if moveConn then moveConn:Disconnect() moveConn = nil end
+				if endConn then endConn:Disconnect() endConn = nil end
+			end
+		end)
+	end))
+
+	Disableable(api, { name, valueLabel }, opts)
+
+	if flag then
+		Library.Flags[flag] = value
+		Library:Register(flag, {
+			Type = "Slider",
+			Get = function() return value end,
+			Set = function(v) api:Set(tonumber(v) or min) end,
+		})
+	end
+	render(value, false)
+	return api
+end
+
+function BuildColorPicker(owner, swatch, opts)
+	opts = opts or {}
+	local flag = FlagOf(opts)
+	local useAlpha = opts.Alpha ~= false
+	local base = opts.Default or Color3.fromRGB(255, 255, 255)
+	local alpha = opts.DefaultAlpha or 1
+	local hue, sat, val = base:ToHSV()
+
+	local panel = owner.Window:CreateFloating(198, false, owner.Float)
+	local z = panel.Frame.ZIndex
+
+	local area = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 106),
+		BackgroundTransparency = 1,
+		ZIndex = z,
+		Parent = panel.Content,
+	})
+
+	local sv = New("TextButton", {
+		Size = UDim2.new(1, -22, 1, 0),
+		BackgroundColor3 = Color3.fromHSV(hue, 1, 1),
+		AutoButtonColor = false,
+		Text = "",
+		BorderSizePixel = 0,
+		ZIndex = z,
+		Parent = area,
+	})
+	Corner(sv, 4)
+	local light = New("Frame", {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+		BorderSizePixel = 0,
+		ZIndex = z,
+		Parent = sv,
+	})
+	Corner(light, 4)
+	New("UIGradient", {
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0),
+			NumberSequenceKeypoint.new(1, 1),
+		}),
+		Parent = light,
+	})
+	local shade = New("Frame", {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Color3.fromRGB(0, 0, 0),
+		BorderSizePixel = 0,
+		ZIndex = z,
+		Parent = sv,
+	})
+	Corner(shade, 4)
+	New("UIGradient", {
+		Rotation = 90,
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(1, 0),
+		}),
+		Parent = shade,
+	})
+	local svCursor = New("Frame", {
+		Size = UDim2.fromOffset(10, 10),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundTransparency = 1,
+		ZIndex = z + 1,
+		Parent = sv,
+	})
+	Corner(svCursor, 5)
+	Stroke(svCursor, Color3.fromRGB(255, 255, 255), 2)
+
+	local hueBar = New("TextButton", {
+		Size = UDim2.new(0, 14, 1, 0),
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.fromScale(1, 0),
+		BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+		AutoButtonColor = false,
+		Text = "",
+		BorderSizePixel = 0,
+		ZIndex = z,
+		Parent = area,
+	})
+	Corner(hueBar, 4)
+	New("UIGradient", { Rotation = 90, Color = HUE_SEQUENCE, Parent = hueBar })
+	local hueCursor = New("Frame", {
+		Size = UDim2.new(1, 4, 0, 3),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, 0, 0, 0),
+		BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+		BorderSizePixel = 0,
+		ZIndex = z + 1,
+		Parent = hueBar,
+	})
+	Corner(hueCursor, 2)
+
+	local alphaBar, alphaCursor, alphaGradient
+	if useAlpha then
+		local track = New("Frame", {
+			Size = UDim2.new(1, 0, 0, 10),
+			BackgroundColor3 = Theme.Track,
+			BorderSizePixel = 0,
+			LayoutOrder = 2,
+			ZIndex = z,
+			Parent = panel.Content,
+		})
+		Corner(track, 3)
+		alphaBar = New("TextButton", {
+			Size = UDim2.fromScale(1, 1),
+			BackgroundColor3 = base,
+			AutoButtonColor = false,
+			Text = "",
+			BorderSizePixel = 0,
+			ZIndex = z,
+			Parent = track,
+		})
+		Corner(alphaBar, 3)
+		alphaGradient = New("UIGradient", {
+			Color = ColorSequence.new(base),
+			Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 1),
+				NumberSequenceKeypoint.new(1, 0),
+			}),
+			Parent = alphaBar,
+		})
+		alphaCursor = New("Frame", {
+			Size = UDim2.new(0, 3, 1, 4),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(1, 0, 0.5, 0),
+			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+			BorderSizePixel = 0,
+			ZIndex = z + 1,
+			Parent = alphaBar,
+		})
+		Corner(alphaCursor, 2)
+	end
+
+	local hexField = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 24),
+		BackgroundColor3 = Theme.Field,
+		BorderSizePixel = 0,
+		LayoutOrder = 3,
+		ZIndex = z,
+		Parent = panel.Content,
+	})
+	Corner(hexField, 4)
+	local hexStroke = Stroke(hexField, Theme.Border)
+	local hexBox = New("TextBox", {
+		Size = UDim2.new(1, -16, 1, 0),
+		Position = UDim2.fromOffset(8, 0),
+		BackgroundTransparency = 1,
+		Text = ToHex(base, alpha),
+		TextColor3 = Theme.TextBright,
+		TextSize = 12,
+		Font = Theme.Font,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ClearTextOnFocus = false,
+		ZIndex = z,
+		Parent = hexField,
+	})
+
+	local api = { Instance = swatch, Swatch = swatch, Color = base, Alpha = alpha }
+	local editing = false
+
+	local function current()
+		return Color3.fromHSV(hue, sat, val)
+	end
+
+	local function render()
+		local color = current()
+		api.Color = color
+		api.Alpha = alpha
+		sv.BackgroundColor3 = Color3.fromHSV(hue, 1, 1)
+		svCursor.Position = UDim2.fromScale(sat, 1 - val)
+		hueCursor.Position = UDim2.new(0.5, 0, hue, 0)
+		swatch.BackgroundColor3 = color
+		swatch.BackgroundTransparency = useAlpha and (1 - alpha) * 0.75 or 0
+		if alphaGradient then
+			alphaGradient.Color = ColorSequence.new(color)
+			alphaCursor.Position = UDim2.new(alpha, 0, 0.5, 0)
+		end
+		if not editing then hexBox.Text = ToHex(color, alpha) end
+		if flag then
+			Library.Flags[flag] = ToHex(color, alpha)
+			Library:MarkDirty(flag)
+		end
+	end
+
+	local function fire()
+		Library:SafeCallback(opts.Text or "color picker", opts.Callback, current(), alpha)
+	end
+
+	function api:Set(color, newAlpha, silent)
+		local parsed, parsedAlpha = FromHex(color)
+		if parsed then
+			color = parsed
+			newAlpha = newAlpha or parsedAlpha
+		end
+		if typeof(color) == "Color3" then
+			hue, sat, val = color:ToHSV()
+		end
+		if newAlpha then alpha = math.clamp(newAlpha, 0, 1) end
+		render()
+		if not silent then fire() end
+	end
+
+	function api:Get()
+		return current(), alpha
+	end
+
+	BindDrag(sv, function(position)
+		sat = math.clamp((position.X - sv.AbsolutePosition.X) / math.max(sv.AbsoluteSize.X, 1), 0, 1)
+		val = 1 - math.clamp((position.Y - sv.AbsolutePosition.Y) / math.max(sv.AbsoluteSize.Y, 1), 0, 1)
+		render()
+		fire()
+	end)
+
+	BindDrag(hueBar, function(position)
+		hue = math.clamp((position.Y - hueBar.AbsolutePosition.Y) / math.max(hueBar.AbsoluteSize.Y, 1), 0, 1)
+		render()
+		fire()
+	end)
+
+	if alphaBar then
+		BindDrag(alphaBar, function(position)
+			alpha = math.clamp((position.X - alphaBar.AbsolutePosition.X) / math.max(alphaBar.AbsoluteSize.X, 1), 0, 1)
+			render()
+			fire()
+		end)
+	end
+
+	Track(hexBox.Focused:Connect(function()
+		editing = true
+		Tween(hexStroke, { Color = Theme.Accent }, EASE_FAST)
+	end))
+	Track(hexBox.FocusLost:Connect(function()
+		editing = false
+		Tween(hexStroke, { Color = Theme.Border }, EASE_FAST)
+		local parsed, parsedAlpha = FromHex(hexBox.Text)
+		if parsed then
+			api:Set(parsed, parsedAlpha)
+		else
+			render()
+		end
+	end))
+
+	Track(swatch.Activated:Connect(function()
+		if api.Enabled == false then return end
+		owner.Window:ToggleFloating(panel, swatch)
+	end))
+
+	Disableable(api, {}, opts)
+	Library:OnRepaint(render)
+
+	if flag then
+		Library.Flags[flag] = ToHex(base, alpha)
+		Library:Register(flag, {
+			Type = "ColorPicker",
+			Get = function() return ToHex(current(), alpha) end,
+			Set = function(v) api:Set(v) end,
+		})
+	end
+
+	render()
+	return api
+end
+
+function ColorSwatch(parent, props)
+	local swatch = New("TextButton", props)
+	Corner(swatch, 3)
+	Stroke(swatch, Theme.Border)
+	return swatch
+end
+
+function Elements:ColorPicker(opts)
+	opts = opts or {}
+	local row = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 22),
+		BackgroundTransparency = 1,
+		Parent = self.Container,
+	})
+	local name = Label(row, opts.Text or "color", (LabelColor(opts, Theme.Text)))
+	name.Size = UDim2.new(1, -36, 1, 0)
+
+	local swatch = ColorSwatch(row, {
+		Size = UDim2.fromOffset(28, 14),
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, 0, 0.5, 0),
+		BackgroundColor3 = opts.Default or Color3.fromRGB(255, 255, 255),
+		AutoButtonColor = false,
+		Text = "",
+		BorderSizePixel = 0,
+		Parent = row,
+	})
+
+	local api = BuildColorPicker(self, swatch, opts)
+	api.Instance = row
+	return api
+end
+
+function Elements:Keybind(opts)
+	opts = opts or {}
+	local flag = FlagOf(opts)
+	local key = opts.Default
+	local row = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 22),
+		BackgroundTransparency = 1,
+		Parent = self.Container,
+	})
+	local name = Label(row, opts.Text or "keybind", (LabelColor(opts, Theme.Text)))
+	name.Size = UDim2.new(1, -80, 1, 0)
+
+	local pill = New("TextButton", {
+		Size = UDim2.new(0, 0, 0, 20),
+		AutomaticSize = Enum.AutomaticSize.X,
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, 0, 0.5, 0),
+		BackgroundColor3 = Theme.Field,
+		AutoButtonColor = false,
+		Text = "",
+		BorderSizePixel = 0,
+		Parent = row,
+	})
+	Corner(pill, 4)
+	Stroke(pill, Theme.Border)
+	Pad(pill, 0, 8)
+	local pl = Label(pill, "", Theme.TextDim, 12)
+	pl.Size = UDim2.new(0, 0, 1, 0)
+	pl.AutomaticSize = Enum.AutomaticSize.X
+
+	local api
+	local listening = false
+	local held = false
+	local active = opts.Default == true
+	local mode = string.lower(opts.Mode or "press")
+	local isToggle = mode == "toggle"
+
+	local function refresh()
+		if listening then
+			pl.Text = 'key: <font color="' .. AccentHex() .. '">...</font>'
+		elseif key then
+			pl.Text = 'key: <font color="' .. AccentHex() .. '">' .. key .. "</font>"
+		else
+			pl.Text = "key: NONE"
+		end
+	end
+	refresh()
+
+	local function apply()
+		if flag then
+			Library.Flags[flag] = key or ""
+			Library:MarkDirty(flag)
+		end
+		Library:RefreshHotkeys()
+		Library:SafeCallback(opts.Text or "keybind", opts.OnChanged, key)
+	end
+
+	Track(pill.Activated:Connect(function()
+		if api and api.Enabled == false then return end
+		listening = true
+		Library.Binding = true
+		refresh()
+		Tween(pill, { BackgroundColor3 = Theme.FieldHover }, EASE_FAST)
+	end))
+	Track(pill.MouseButton2Click:Connect(function()
+		key = nil
+		listening = false
+		Library.Binding = false
+		refresh()
+		apply()
+	end))
+	Track(UserInputService.InputBegan:Connect(function(input, gpe)
+		local n = KeyName(input)
+		if listening then
+			if input.UserInputType == Enum.UserInputType.MouseButton1 then
+				listening = false
+				Library.Binding = false
+				refresh()
+				Tween(pill, { BackgroundColor3 = Theme.Field }, EASE_FAST)
+				return
+			end
 			if input.KeyCode == Enum.KeyCode.Escape then
-				Default = nil
-			elseif v2 then
-				Default = v2
+				key = nil
+			elseif n then
+				key = n
 			else
 				return
 			end
-
-			flag = false
-			tbl6.Binding = false
-			func()
-			TweenService:Create(v5, tweenInfo1 or tweenInfo, {BackgroundColor3 = tbl.Field}):Play()
-			func1()
+			listening = false
+			Library.Binding = false
+			refresh()
+			Tween(pill, { BackgroundColor3 = Theme.Field }, EASE_FAST)
+			apply()
 			return
 		end
-
-		if gameProcessed or not Default or v2 ~= Default then
-			return
-		end
-
-		if tbl1 and tbl1.Enabled == false then
-			return
-		end
-
-		if v8 then
-			v7 = not v7
-
-			if tbl1 then
-				tbl1.Active = v7
-			end
-
-			tbl6:RefreshHotkeys()
-			tbl6:SafeCallback(v1.Text or "keybind", v1.Callback, v7)
+		if gpe or not key or n ~= key then return end
+		if api and api.Enabled == false then return end
+		if isToggle then
+			active = not active
+			if api then api.Active = active end
+			Library:RefreshHotkeys()
+			Library:SafeCallback(opts.Text or "keybind", opts.Callback, active)
 		else
-			flag1 = true
-			tbl6:RefreshHotkeys()
-			tbl6:SafeCallback(v1.Text or "keybind", v1.Callback, true)
+			held = true
+			Library:RefreshHotkeys()
+			Library:SafeCallback(opts.Text or "keybind", opts.Callback, true)
 		end
-	end)
-	table.insert(tbl6.Connections, connection2)
-	local connection3 = UserInputService.InputEnded:Connect(function(input)
-		if v8 or not flag1 then
-			return
+	end))
+	Track(UserInputService.InputEnded:Connect(function(input)
+		if isToggle or not held then return end
+		if key and KeyName(input) == key then
+			held = false
+			Library:RefreshHotkeys()
+			Library:SafeCallback(opts.Text or "keybind", opts.Callback, false)
 		end
-		if Default and func16(input) == Default then
-			flag1 = false
-			tbl6:RefreshHotkeys()
-			tbl6:SafeCallback(v1.Text or "keybind", v1.Callback, false)
-		end
-	end)
-	table.insert(tbl6.Connections, connection3)
+	end))
 
-	tbl1 = {
-		Instance = v3,
-		Active = v7,
-		Get = function()
-			return Default or ""
-		end,
-		Set = function(_, arg2)
-			Default = arg2 ~= "" and arg2 or nil
-			func()
-			func1()
+	api = {
+		Instance = row,
+		Active = active,
+		Get = function() return key or "" end,
+		Set = function(_, k)
+			key = (k ~= "" and k) or nil
+			refresh()
+			apply()
 		end,
 	}
 
-	func23(tbl1, {v4, v6}, v1)
-	tbl6:RegisterHotkey(function()
-		return
-			{
-				Label = v1.Text or "keybind",
-				Key = Default,
-				Active = v8 and v7 or flag1,
-				Visible = Default ~= nil and (v8 or flag1)
-			}
+	Disableable(api, { name, pl }, opts)
+
+	Library:RegisterHotkey(function()
+		return {
+			Label = opts.Text or "keybind",
+			Key = key,
+			Active = isToggle and active or held,
+			Visible = key ~= nil and (isToggle or held),
+		}
 	end)
-	tbl6:OnRepaint(func)
 
-	if v2 then
-		tbl6.Flags[v2] = Default or ""
-		tbl6:Register(
-			v2,
-			{
-				Type = "Keybind",
-				Get = function()
-					return Default or ""
-				end,
-				Set = function(arg1)
-					tbl1:Set(arg1)
-				end,
-			}
-		)
+	Library:OnRepaint(refresh)
+
+	if flag then
+		Library.Flags[flag] = key or ""
+		Library:Register(flag, {
+			Type = "Keybind",
+			Get = function() return key or "" end,
+			Set = function(v) api:Set(v) end,
+		})
 	end
-
-	if Default then
-		func1()
-	end
-
-	return tbl1
+	if key then apply() end
+	return api
 end
 
-function tbl8.Search(arg1, arg2)
-	local v1 = arg2 or {}
-	local v2 = v1.Flag or nil
-	local v3 = func8(
-		"Frame",
-		{Size = UDim2.new(1, 0, 0, 26), BackgroundTransparency = 1, Parent = arg1.Container}
-	)
-	local v4 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, -56, 1, 0),
-			BackgroundColor3 = tbl.Field,
-			BorderSizePixel = 0,
-			ClipsDescendants = true,
-			Parent = v3,
-			ThemeTag = {BackgroundColor3 = "Field"}
-		}
-	)
-	func9(v4, 5)
-	local v5 = func10(v4, tbl.Border)
-	local v6 = func8(
-		"TextBox",
-		{
-			Size = UDim2.new(1, -20, 1, 0),
-			Position = UDim2.fromOffset(10, 0),
-			BackgroundTransparency = 1,
-			Text = v1.Default or "",
-			PlaceholderText = v1.Placeholder or "",
-			PlaceholderColor3 = tbl.TextDim,
-			TextColor3 = tbl.TextBright,
-			TextSize = tbl.TextSize,
-			Font = tbl.Font,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			ClearTextOnFocus = false,
-			Parent = v4,
-			ThemeTag = {PlaceholderColor3 = "TextDim", TextColor3 = "TextBright"}
-		}
-	)
-	local v7 = func13(v3, v1.Label or "search", tbl.TextDim)
-	v7.AnchorPoint = Vector2.new(1, 0.5)
-	v7.Position = UDim2.new(1, 0, 0.5, 0)
-	v7.Size = UDim2.fromOffset(48, 18)
-	v7.TextXAlignment = Enum.TextXAlignment.Right
-	local connection = v6.Focused:Connect(function()
-		TweenService:Create(v5, tweenInfo1 or tweenInfo, {Color = tbl.Accent}):Play()
-	end)
-	table.insert(tbl6.Connections, connection)
-	local connection1 = v6.FocusLost:Connect(function(enterPressed)
-		TweenService:Create(v5, tweenInfo1 or tweenInfo, {Color = tbl.Border}):Play()
-		tbl6:SafeCallback(v1.Text or "input", v1.Callback, v6.Text, enterPressed)
-	end)
-	table.insert(tbl6.Connections, connection1)
+function Elements:Search(opts)
+	opts = opts or {}
+	local flag = opts.Flag or nil
+	local row = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 26),
+		BackgroundTransparency = 1,
+		Parent = self.Container,
+	})
+	local field = New("Frame", {
+		Size = UDim2.new(1, -56, 1, 0),
+		BackgroundColor3 = Theme.Field,
+		BorderSizePixel = 0,
+		Parent = row,
+	})
+	Corner(field, 5)
+	local fStroke = Stroke(field, Theme.Border)
+	local box = New("TextBox", {
+		Size = UDim2.new(1, -20, 1, 0),
+		Position = UDim2.fromOffset(10, 0),
+		BackgroundTransparency = 1,
+		Text = opts.Default or "",
+		PlaceholderText = opts.Placeholder or "",
+		PlaceholderColor3 = Theme.TextDim,
+		TextColor3 = Theme.TextBright,
+		TextSize = Theme.TextSize,
+		Font = Theme.Font,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ClearTextOnFocus = false,
+		Parent = field,
+	})
+	local side = Label(row, opts.Label or "search", Theme.TextDim)
+	side.AnchorPoint = Vector2.new(1, 0.5)
+	side.Position = UDim2.new(1, 0, 0.5, 0)
+	side.Size = UDim2.fromOffset(48, 18)
+	side.TextXAlignment = Enum.TextXAlignment.Right
 
-	if v1.Live then
-		local connection2 = v6:GetPropertyChangedSignal("Text")
-			:Connect(function()
-				tbl6:SafeCallback(v1.Text or "search", v1.Callback, v6.Text, false)
-			end)
-		table.insert(tbl6.Connections, connection2)
+	Track(box.Focused:Connect(function()
+		Tween(fStroke, { Color = Theme.Accent }, EASE_FAST)
+	end))
+	Track(box.FocusLost:Connect(function(enter)
+		Tween(fStroke, { Color = Theme.Border }, EASE_FAST)
+		Library:SafeCallback(opts.Text or "input", opts.Callback, box.Text, enter)
+	end))
+	if opts.Live then
+		Track(box:GetPropertyChangedSignal("Text"):Connect(function()
+			Library:SafeCallback(opts.Text or "search", opts.Callback, box.Text, false)
+		end))
 	end
 
-	local v8 = func23(
-		{
-			Instance = v3,
-			Box = v6,
-			Get = function()
-				return v6.Text
+	local api = Disableable({
+		Instance = row,
+		Box = box,
+		Get = function() return box.Text end,
+		Set = function(_, v) box.Text = tostring(v or "") end,
+	}, { box, side }, opts)
+	if flag then
+		Library.Flags[flag] = box.Text
+		Library:Register(flag, {
+			Type = "Input",
+			Get = function() return box.Text end,
+			Set = function(v)
+				box.Text = tostring(v or "")
+				Library:SafeCallback(opts.Text or "search", opts.Callback, box.Text, false)
 			end,
-			Set = function(_, arg2)
-				v6.Text = tostring(arg2 or "")
-			end,
-		},
-		{v6, v7},
-		v1
-	)
-
-	if v2 then
-		tbl6.Flags[v2] = v6.Text
-		tbl6:Register(
-			v2,
-			{
-				Type = "Input",
-				Get = function()
-					return v6.Text
-				end,
-				Set = function(arg1)
-					v6.Text = tostring(arg1 or "")
-					tbl6:SafeCallback(v1.Text or "search", v1.Callback, v6.Text, false)
-				end,
-			}
-		)
+		})
 	end
-
-	return v8
+	return api
 end
 
-local str = "Button"
+local Section = setmetatable({}, { __index = Elements })
+Section.__index = Section
 
-local tbl10 = {
-	"Toggle",
-	"Slider",
-	"RangeSlider",
-	"Dropdown",
-	"Input",
-	"Button",
-	"Keybind",
-	"ColorPicker",
-	"Paragraph",
-	"Label"
-}
+local function CreateSection(window, parent, title, order)
+	local frame = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundColor3 = Theme.Section,
+		BorderSizePixel = 0,
+		LayoutOrder = order,
+		Parent = parent,
+	})
+	Corner(frame, 7)
+	Stroke(frame, Theme.SectionBorder)
+	Pad(frame, 12, 14, 14, 14)
+	local frameList = List(frame, 0)
 
-local function func32(arg1, arg2, arg3)
-	local v1 = arg1 and arg1.Window
-	local v2 = v1 and v1.SearchIndex
+	local header = New("TextButton", {
+		Size = UDim2.new(1, 0, 0, 22),
+		BackgroundTransparency = 1,
+		AutoButtonColor = false,
+		Text = "",
+		Parent = frame,
+	})
+	local htitle = Label(header, title, Theme.TextBright, Theme.TextSize + 1, Theme.FontMedium)
+	htitle.Size = UDim2.new(1, -16, 1, 0)
+	local hchev = Chevron(header, Theme.TextDim)
+	hchev.AnchorPoint = Vector2.new(0, 0.5)
+	hchev.Position = UDim2.new(0, htitle.TextBounds.X + 6, 0.5, 1)
+	Track(htitle:GetPropertyChangedSignal("TextBounds"):Connect(function()
+		hchev.Position = UDim2.new(0, htitle.TextBounds.X + 6, 0.5, 1)
+	end))
 
-	if v2 and type(arg2) == "string" and arg2 ~= "" then
-		if typeof(arg3) == "Instance" then
-			table.insert(v2, {Title = arg2, Instance = arg3, Section = arg1.Title})
-			return
-		end
-	end
-end
+	local body = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		ClipsDescendants = false,
+		LayoutOrder = 2,
+		Parent = frame,
+	})
+	local content = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Parent = body,
+	})
+	List(content, 9)
+	Pad(content, 6, 0, 0, 0)
 
-for _, v2 in ipairs(tbl10) do
-	str = tbl8[v2]
-	if str then
-		tbl8[v2] = function(arg1, arg2, ...)
-			local v1 = str(arg1, arg2, ...)
-			local v2
+	local self = setmetatable(NewContainer(window, content), Section)
+	self.Frame = frame
+	self.Open = true
 
-			if type(arg2) == "string" then
-				v2 = arg2
-			elseif type(arg2) == "table" then
-				v2 = arg2.Text or arg2.Title
-			end
-
-			if type(v1) == "table" then
-				pcall(func32, arg1, v2, v1.Instance)
-			end
-
-			return v1
-		end
-	end
-end
-
-local ButtonRow = tbl8.ButtonRow
-
-function tbl8:ButtonRow(arg2)
-	local v1 = ButtonRow(self, arg2)
-
-	for i, v2 in ipairs(arg2 or {}) do
-		if type(v2) == "table" and v1.Buttons and v1.Buttons[i] then
-			pcall(func32, self, v2.Text, v1.Buttons[i])
-		end
-	end
-
-	return v1
-end
-
-local v3 = setmetatable({}, {__index = tbl8})
-v3.__index = v3
-
-local function func33(arg1, arg2, title, arg4)
-	local v1 = tbl6.SectionTitleStyle == "border"
-	local v2 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundColor3 = tbl.Section,
-			BorderSizePixel = 0,
-			LayoutOrder = arg4,
-			Parent = arg2,
-			ThemeTag = {BackgroundColor3 = "Section"}
-		}
-	)
-	func9(v2, 7)
-	func10(v2, tbl.SectionBorder)
-	local v4 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			Parent = v2
-		}
-	)
-	func11(v4, v1 and 18 or 12, 14, 14, 14)
-	func12(v4, 0)
-	local v5, v7, v8
-
-	if v1 then
-		v5 = func8(
-			"TextButton",
-			{
-				Size = UDim2.fromOffset(0, 16),
-				AutomaticSize = Enum.AutomaticSize.X,
-				AnchorPoint = Vector2.new(0, 0.5),
-				Position = UDim2.fromOffset(12, 0),
-				BackgroundTransparency = 1,
-				AutoButtonColor = false,
-				Text = "",
-				ZIndex = 3,
-				Parent = v2
-			}
-		)
-		func11(v5, 0, 6, 0, 6)
-		func8(
-			"Frame",
-			{
-				Size = UDim2.new(1, 0, 0, 3),
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(0.5, 0.5),
-				BackgroundColor3 = tbl.Window,
-				BorderSizePixel = 0,
-				ZIndex = 2,
-				Parent = v5,
-				ThemeTag = {BackgroundColor3 = "Window"}
-			}
-		)
-		local tbl1 = {Size = UDim2.new(0, 0, 1, 0)}
-		tbl1.AutomaticSize = Enum.AutomaticSize.X
-		tbl1.BackgroundTransparency = 1
-		tbl1.ZIndex = 3
-		tbl1.Parent = v5
-		local v6 = func8("Frame", tbl1)
-		func12(v6, 5, Enum.FillDirection.Horizontal).VerticalAlignment =
-			Enum.VerticalAlignment.Center
-		v7 = func13(v6, title, tbl.TextBright, tbl.TextSize, tbl.FontMedium)
-		v7.Size = UDim2.new(0, 0, 1, 0)
-		v7.AutomaticSize = Enum.AutomaticSize.X
-		v7.ZIndex = 3
-		v8 = func15(v6, tbl.TextDim)
-		v8.LayoutOrder = 2
-		v8.ZIndex = 3
-	else
-		v5 = func8(
-			"TextButton",
-			{
-				Size = UDim2.new(1, 0, 0, 22),
-				BackgroundTransparency = 1,
-				AutoButtonColor = false,
-				Text = "",
-				Parent = v4
-			}
-		)
-		v7 = func13(v5, title, tbl.TextBright, tbl.TextSize + 1, tbl.FontMedium)
-		v7.Size = UDim2.new(1, -16, 1, 0)
-		v8 = func15(v5, tbl.TextDim)
-		v8.AnchorPoint = Vector2.new(0, 0.5)
-		v8.Position = UDim2.new(0, v7.TextBounds.X + 6, 0.5, 1)
-		local connection = v7:GetPropertyChangedSignal("TextBounds")
-			:Connect(function()
-				v8.Position = UDim2.new(0, v7.TextBounds.X + 6, 0.5, 1)
-			end)
-		table.insert(tbl6.Connections, connection)
-	end
-
-	local v9 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			ClipsDescendants = false,
-			LayoutOrder = 2,
-			Parent = v4
-		}
-	)
-	local v10 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			Parent = v9
-		}
-	)
-	func12(v10, 9)
-	func11(v10, 6, 0, 0, 0)
-	local tbl2 = {Window = arg1, Container = v10}
-	tbl2.Float = nil
-	local v11 = setmetatable(setmetatable(tbl2, tbl8), v3)
-	v11.Frame = v2
-	v11.Open = true
-	v11.Title = title
-	local connection1 = v5.Activated:Connect(function()
-		v11.Open = not v11.Open
-		v9.ClipsDescendants = true
-
-		if v11.Open then
-			v9.Visible = true
-			v9.Size = UDim2.new(1, 0, 0, 0)
-			local v1 = v10.AbsoluteSize.Y / arg1.Scale.Scale
-			func14(v9, {Size = UDim2.new(1, 0, 0, v1)}).Completed:Once(function()
-				if v11.Open then
-					v9.AutomaticSize = Enum.AutomaticSize.Y
-					v9.ClipsDescendants = false
+	Track(header.Activated:Connect(function()
+		self.Open = not self.Open
+		body.ClipsDescendants = true
+		if self.Open then
+			body.Visible = true
+			body.Size = UDim2.new(1, 0, 0, 0)
+			local target = content.AbsoluteSize.Y / window.Scale.Scale
+			Tween(body, { Size = UDim2.new(1, 0, 0, target) }).Completed:Once(function()
+				if self.Open then
+					body.AutomaticSize = Enum.AutomaticSize.Y
+					body.ClipsDescendants = false
 				end
 			end)
-			func14(v8, {Rotation = 0}, tweenInfo1)
+			Tween(hchev, { Rotation = 0 }, EASE_FAST)
 		else
-			local v2 = v9.AbsoluteSize.Y / arg1.Scale.Scale
-			v9.AutomaticSize = Enum.AutomaticSize.None
-			v9.Size = UDim2.new(1, 0, 0, v2)
-			func14(v9, {Size = UDim2.new(1, 0, 0, 0)}).Completed:Once(function()
-				if not v11.Open then
-					v9.Visible = false
-				end
+			local current = body.AbsoluteSize.Y / window.Scale.Scale
+			body.AutomaticSize = Enum.AutomaticSize.None
+			body.Size = UDim2.new(1, 0, 0, current)
+			Tween(body, { Size = UDim2.new(1, 0, 0, 0) }).Completed:Once(function()
+				if not self.Open then body.Visible = false end
 			end)
-			func14(v8, {Rotation = 180}, tweenInfo1)
+			Tween(hchev, { Rotation = 180 }, EASE_FAST)
 		end
+		window:CloseFloating()
+	end))
+	Track(header.MouseEnter:Connect(function()
+		Tween(htitle, { TextColor3 = Theme.AccentSoft }, EASE_FAST)
+	end))
+	Track(header.MouseLeave:Connect(function()
+		Tween(htitle, { TextColor3 = Theme.TextBright }, EASE_FAST)
+	end))
 
-		arg1:CloseFloating()
-	end)
-	table.insert(tbl6.Connections, connection1)
-	local connection2 = v5.MouseEnter:Connect(function()
-		func14(v7, {TextColor3 = tbl.AccentSoft}, tweenInfo1)
-	end)
-	table.insert(tbl6.Connections, connection2)
-	local connection3 = v5.MouseLeave:Connect(function()
-		func14(v7, {TextColor3 = tbl.TextBright}, tweenInfo1)
-	end)
-	table.insert(tbl6.Connections, connection3)
-	return v11
+	return self
 end
 
-local tbl11 = {}
-tbl11.__index = tbl11
+local Column = {}
+Column.__index = Column
 
-function tbl11:Section(arg2)
+function Column:Section(title)
 	self.Order = self.Order + 1
-	return (func33(self.Window, self.Frame, arg2, self.Order))
+	return CreateSection(self.Window, self.Frame, title, self.Order)
 end
 
-local tbl12 = {}
-tbl12.__index = tbl12
+local Tab = {}
+Tab.__index = Tab
 
-function tbl12:Block()
-	if self.SubTabs then
-		return self.SubTabs[1]:Block()
-	end
-
-	if self.CurrentBlock then
-		return self.CurrentBlock
-	end
+function Tab:Block()
+	if self.CurrentBlock then return self.CurrentBlock end
 
 	self.Order = self.Order + 1
-	local tbl = {Size = UDim2.new(1, 0, 0, 0)}
-	tbl.AutomaticSize = Enum.AutomaticSize.Y
-	tbl.BackgroundTransparency = 1
-	tbl.LayoutOrder = self.Order
-	tbl.Parent = self.Page
-	local v1 = func8("Frame", tbl)
-	func12(v1, 14, Enum.FillDirection.Horizontal).SortOrder = Enum.SortOrder.LayoutOrder
+	local block = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		LayoutOrder = self.Order,
+		Parent = self.Page,
+	})
+	local list = List(block, 14, Enum.FillDirection.Horizontal)
+	list.SortOrder = Enum.SortOrder.LayoutOrder
+
 	self.Columns = {}
-
 	for i = 1, 2 do
-		local v2 = func8(
-			"Frame",
-			{
-				Size = UDim2.new(0.5, -7, 0, 0),
-				AutomaticSize = Enum.AutomaticSize.Y,
-				BackgroundTransparency = 1,
-				LayoutOrder = i,
-				Parent = v1
-			}
-		)
-		func12(v2, tbl6.SectionTitleStyle == "border" and 22 or 14)
-		self.Columns[i] = setmetatable({Window = self.Window, Frame = v2, Order = 0}, tbl11)
+		local frame = New("Frame", {
+			Size = UDim2.new(0.5, -7, 0, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			BackgroundTransparency = 1,
+			LayoutOrder = i,
+			Parent = block,
+		})
+		List(frame, 14)
+		self.Columns[i] = setmetatable({ Window = self.Window, Frame = frame, Order = 0 }, Column)
 	end
 
-	self.CurrentBlock = v1
-	return v1
+	self.CurrentBlock = block
+	return block
 end
 
-function tbl12:Column(arg2)
-	if self.SubTabs then
-		return self.SubTabs[1]:Column(arg2)
-	end
-
+function Tab:Column(index)
 	self:Block()
-	local v1 = math.clamp(math.floor(tonumber(arg2) or 1), 1, #self.Columns)
-	return self.Columns[v1]
+	local slot = math.clamp(math.floor(tonumber(index) or 1), 1, #self.Columns)
+	return self.Columns[slot]
 end
 
-function tbl12:Full(arg2)
-	if self.SubTabs then
-		return self.SubTabs[1]:Full(arg2)
-	end
-
+function Tab:Full(title)
 	self.Order = self.Order + 1
-	local v1 = func33(self.Window, self.Page, arg2, self.Order)
+	local section = CreateSection(self.Window, self.Page, title, self.Order)
 	self.CurrentBlock = nil
-	return v1
+	return section
 end
 
-function tbl12:Section(arg2, arg3)
-	if arg3 == "full" or arg3 == "0" or tonumber(arg3) == 0 then
-		return self:Full(arg2)
+function Tab:Section(title, columnIndex)
+	if columnIndex == "full" or columnIndex == "0" or tonumber(columnIndex) == 0 then
+		return self:Full(title)
 	end
-	return self:Column(arg3):Section(arg2)
+	return self:Column(columnIndex):Section(title)
 end
 
-function tbl12:_SubTabHost()
-	if self.SubTabs then
-		return self.SubTabHost
-	end
+local Window = {}
+Window.__index = Window
 
-	local Page = self.Page
-	local v1 = func8(
-		"Frame",
-		{
-			Size = UDim2.fromScale(1, 1),
-			BackgroundTransparency = 1,
-			Visible = Page.Visible,
-			Parent = Page.Parent
-		}
-	)
-	local v2 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, -16, 0, 30),
-			Position = UDim2.fromOffset(8, 8),
-			BackgroundColor3 = tbl.Field,
-			Parent = v1,
-			ThemeTag = {BackgroundColor3 = "Field"}
-		}
-	)
-	func9(v2, tbl.Radius)
-	func8(
-		"UIStroke",
-		{
-			Color = tbl.Border,
-			Thickness = 1,
-			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-			Parent = v2,
-			ThemeTag = {Color = "Border"}
-		}
-	)
-	local v3 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(0, 0, 1, -6),
-			Position = UDim2.fromOffset(3, 3),
-			BackgroundColor3 = tbl.Accent,
-			BackgroundTransparency = 0.84,
-			BorderSizePixel = 0,
-			Visible = false,
-			Parent = v2,
-			ThemeTag = {BackgroundColor3 = "Accent"}
-		}
-	)
-	func9(v3, math.max(tbl.Radius - 2, 2))
-	func8(
-		"UIStroke",
-		{
-			Color = tbl.AccentDim,
-			Thickness = 1,
-			Transparency = 0.2,
-			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-			Parent = v3,
-			ThemeTag = {Color = "AccentDim"}
-		}
-	)
-	local v4 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, -6, 1, -6),
-			Position = UDim2.fromOffset(3, 3),
-			BackgroundTransparency = 1,
-			ZIndex = 2,
-			Parent = v2
-		}
-	)
-	func12(v4, 0, Enum.FillDirection.Horizontal)
-	Page.Visible = true
-	Page.Position = UDim2.new()
-	Page.Size = UDim2.fromScale(1, 1)
-	local v5 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 1, -46),
-			Position = UDim2.fromOffset(0, 46),
-			BackgroundTransparency = 1,
-			ClipsDescendants = true,
-			Parent = v1
-		}
-	)
-	Page.Parent = v5
-	self.SubTabs = {}
-	self.SubTabHost = {Host = v1, Bar = v2, Pill = v3, Row = v4, Slide = v5, Base = Page}
-	self.Page = v1
-	return self.SubTabHost
+function Window:CreateFloating(width, matchAnchor, parent)
+	local depth = parent and (parent.Depth + 1) or 1
+	local z = 118 + depth * 4
+	local frame = New("Frame", {
+		Size = UDim2.fromOffset(width > 0 and width or 160, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundColor3 = Theme.PopupBg,
+		BorderSizePixel = 0,
+		Visible = false,
+		Active = true,
+		ZIndex = z,
+		Parent = self.Overlay,
+	})
+	Corner(frame, 5)
+	Stroke(frame, matchAnchor and Theme.Accent or Theme.PopupBorder)
+	Pad(frame, 6)
+	local content = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		ZIndex = z,
+		Parent = frame,
+	})
+	List(content, 6)
+	return { Frame = frame, Content = content, MatchAnchor = matchAnchor, Parent = parent, Depth = depth }
 end
 
-function tbl12:_LayoutSubTabs(arg2)
-	local SubTabHost = self.SubTabHost
-	local v1 = #self.SubTabs
-
-	if v1 == 0 then
-		return
+function Window:CloseFloatingFrom(depth)
+	local stack = self.FloatStack
+	while #stack > 0 and stack[#stack].Depth >= depth do
+		local panel = table.remove(stack)
+		panel.Frame.Visible = false
+		if panel.OnClose then panel.OnClose() end
 	end
-
-	for i, subTab in ipairs(self.SubTabs) do
-		subTab.Button.Size = UDim2.new(1 / v1, 0, 1, 0)
-		subTab.Button.LayoutOrder = i
-	end
-
-	local ActiveSubTab = self.ActiveSubTab
-
-	if not ActiveSubTab then
-		return
-	end
-
-	local v2 = table.find(self.SubTabs, ActiveSubTab) or 1
-
-	local tbl = {
-		Position = UDim2.new((v2 - 1) / v1, 3 - 6 * (v2 - 1) / v1, 0, 3),
-		Size = UDim2.new(1 / v1, -6 / v1, 1, -6)
-	}
-
-	SubTabHost.Pill.Visible = true
-
-	if arg2 then
-		TweenService:Create(SubTabHost.Pill, tweenInfo or tweenInfo, tbl):Play()
-	else
-		SubTabHost.Pill.Position = tbl.Position
-		SubTabHost.Pill.Size = tbl.Size
-	end
+	self.Blocker.Visible = #stack > 0
 end
 
-function tbl12.SubTab(arg1, arg2, arg3)
-	assert(not arg1.IsSubTab, "SubTab: call it on the main tab, not on a sub tab")
-	local v1 = type(arg2) == "table" and arg2 or {Title = arg2, Icon = arg3}
-	local v2 = v1.Title or v1.Text or "sub"
-	local Window = arg1.Window
-	local v3 = arg1:_SubTabHost()
-	local Base
-
-	if #arg1.SubTabs == 0 then
-		Base = v3.Base
-	else
-		local tbl1 = {
-			Size = UDim2.fromScale(1, 1),
-			BackgroundTransparency = 1,
-			BorderSizePixel = 0,
-			CanvasSize = UDim2.new()
-		}
-
-		tbl1.AutomaticCanvasSize = Enum.AutomaticSize.Y
-		tbl1.ScrollBarThickness = 3
-		tbl1.ScrollBarImageColor3 = tbl.AccentDim
-		tbl1.ScrollBarImageTransparency = 0.3
-		tbl1.VerticalScrollBarInset = Enum.ScrollBarInset.None
-		tbl1.Visible = false
-		tbl1.Parent = v3.Slide
-		tbl1.ThemeTag = {ScrollBarImageColor3 = "AccentDim"}
-		Base = func8("ScrollingFrame", tbl1)
-		func12(Base, tbl6.SectionTitleStyle == "border" and 22 or 14).SortOrder =
-			Enum.SortOrder.LayoutOrder
-		func11(Base, tbl6.SectionTitleStyle == "border" and 12 or 2, 8, 2, 8)
-		local connection = Base:GetPropertyChangedSignal("CanvasPosition")
-			:Connect(function()
-				Window:CloseFloating()
-			end)
-		table.insert(tbl6.Connections, connection)
-	end
-
-	local v4 = setmetatable(
-		{
-			Window = Window,
-			Page = Base,
-			Columns = {},
-			Name = v2,
-			Order = 0,
-			Parent = arg1,
-			IsSubTab = true
-		},
-		tbl12
-	)
-
-	if Base == v3.Base then
-		v4.Columns = arg1.Columns
-		v4.Order = arg1.Order
-		v4.CurrentBlock = arg1.CurrentBlock
-	end
-
-	local v5 = func8(
-		"TextButton",
-		{
-			Size = UDim2.new(1, 0, 1, 0),
-			BackgroundTransparency = 1,
-			AutoButtonColor = false,
-			Text = "",
-			Parent = v3.Row
-		}
-	)
-	local v6 = func8(
-		"Frame",
-		{
-			Size = UDim2.fromScale(0, 1),
-			AutomaticSize = Enum.AutomaticSize.X,
-			AnchorPoint = Vector2.new(0.5, 0),
-			Position = UDim2.fromScale(0.5, 0),
-			BackgroundTransparency = 1,
-			Parent = v5
-		}
-	)
-	func12(v6, 6, Enum.FillDirection.Horizontal).VerticalAlignment = Enum.VerticalAlignment.Center
-	local v7 = func26(v6, v1.Icon, tbl.TextDim, 14)
-
-	if v7 then
-		v7.LayoutOrder = 1
-	end
-
-	local v8 = func13(v6, v2, tbl.TextDim, tbl.TextSize)
-	v8.Font = tbl.FontMedium or tbl.Font
-	v8.Size = UDim2.new(0, 0, 1, 0)
-	v8.AutomaticSize = Enum.AutomaticSize.X
-	v8.TextTruncate = Enum.TextTruncate.AtEnd
-	v8.LayoutOrder = 2
-	v4.Button = v5
-	v4.Label = v8
-	v4.Icon = v7
-
-	function v4:SetActive(arg2, arg3)
-		local v1 = arg3 and tweenInfo1 or TweenInfo.new(0)
-		local v2 = arg2 and "Accent" or "TextDim"
-		tbl6:Tag(v8, {TextColor3 = v2})
-
-		if v7 then
-			tbl6:Tag(v7, {ImageColor3 = v2})
-		end
-
-		TweenService:Create(v8, v1 or tweenInfo, {TextColor3 = tbl[v2]}):Play()
-
-		if v7 then
-			TweenService:Create(v7, v1 or tweenInfo, {ImageColor3 = tbl[v2]}):Play()
-		end
-	end
-
-	function v4.Select(arg1)
-		arg1.Parent:SetSubTab(arg1)
-	end
-
-	table.insert(arg1.SubTabs, v4)
-	arg1:_LayoutSubTabs(false)
-	local connection1 = v5.Activated:Connect(function()
-		arg1:SetSubTab(v4)
-	end)
-	table.insert(tbl6.Connections, connection1)
-	local connection2 = v5.MouseEnter:Connect(function()
-		if arg1.ActiveSubTab == v4 then
-			return
-		end
-
-		TweenService:Create(v8, tweenInfo1 or tweenInfo, {TextColor3 = tbl.Text}):Play()
-
-		if v7 then
-			TweenService:Create(v7, tweenInfo1 or tweenInfo, {ImageColor3 = tbl.Text}):Play()
-		end
-	end)
-	table.insert(tbl6.Connections, connection2)
-	local connection3 = v5.MouseLeave:Connect(function()
-		if arg1.ActiveSubTab == v4 then
-			return
-		end
-
-		TweenService:Create(v8, tweenInfo1 or tweenInfo, {TextColor3 = tbl.TextDim}):Play()
-
-		if v7 then
-			TweenService:Create(v7, tweenInfo1 or tweenInfo, {ImageColor3 = tbl.TextDim}):Play()
-		end
-	end)
-	table.insert(tbl6.Connections, connection3)
-
-	if arg1.ActiveSubTab then
-		v4:SetActive(false, false)
-	else
-		arg1:SetSubTab(v4, true)
-	end
-
-	return v4
-end
-
-function tbl12:SetSubTab(arg2, arg3)
-	local v1 = arg2
-
-	if not self.SubTabs then
-		return
-	end
-
-	if type(arg2) == "string" then
-		for _, subTab in ipairs(self.SubTabs) do
-			if subTab.Name == arg2 then
-				v1 = subTab
-				break
-			end
-		end
-	end
-
-	if type(v1) ~= "table" or v1.Parent ~= self then
-		return
-	end
-
-	local ActiveSubTab = self.ActiveSubTab
-
-	if ActiveSubTab == v1 then
-		return
-	end
-
-	self.Window:CloseFloating()
-	local v2 = ActiveSubTab and table.find(self.SubTabs, ActiveSubTab)
-	local v3 = (table.find(self.SubTabs, v1) or 0) >= (v2 or 0) and 1 or -1
-
-	if ActiveSubTab then
-		ActiveSubTab.Page.Visible = false
-		ActiveSubTab:SetActive(false, not arg3)
-	end
-
-	self.ActiveSubTab = v1
-	v1.Page.Visible = true
-
-	if arg3 then
-		v1.Page.Position = UDim2.new()
-	else
-		v1.Page.Position = UDim2.fromOffset(18 * v3, 0)
-		func14(v1.Page, {Position = UDim2.new()})
-	end
-
-	v1:SetActive(true, not arg3)
-	self:_LayoutSubTabs(not arg3)
-
-	if self.OnSubTab then
-		tbl6:SafeCallback("subtab", self.OnSubTab, v1.Name)
-	end
-end
-
-function tbl12:PageFor(arg2)
-	if not self.SubTabs then
-		return self.Page
-	end
-
-	for _, subTab in ipairs(self.SubTabs) do
-		if arg2:IsDescendantOf(subTab.Page) then
-			self:SetSubTab(subTab, true)
-			return subTab.Page
-		end
-	end
-
-	return self.ActiveSubTab and self.ActiveSubTab.Page or self.Page
-end
-
-local tbl13 = {}
-tbl13.__index = tbl13
-
-function tbl13:CreateFloating(arg2, arg3, arg4)
-	local v1 = arg4 and arg4.Depth + 1 or 1
-	local v2 = 118 + v1 * 4
-	local v3 = func8(
-		"Frame",
-		{
-			Size = UDim2.fromOffset(arg2 > 0 and arg2 or 160, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundColor3 = tbl.PopupBg,
-			BorderSizePixel = 0,
-			Visible = false,
-			Active = true,
-			ZIndex = v2,
-			Parent = self.Overlay,
-			ThemeTag = {BackgroundColor3 = "PopupBg"}
-		}
-	)
-	func9(v3, 5)
-	func10(v3, arg3 and tbl.Accent or tbl.PopupBorder)
-	func11(v3, 6)
-	local v4 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			ZIndex = v2,
-			Parent = v3
-		}
-	)
-	func12(v4, 6)
-	return {Frame = v3, Content = v4, MatchAnchor = arg3, Parent = arg4, Depth = v1}
-end
-
-function tbl13:CloseFloatingFrom(arg2)
-	local FloatStack = self.FloatStack
-
-	while #FloatStack > 0 and FloatStack[#FloatStack].Depth >= arg2 do
-		local v1 = table.remove(FloatStack)
-		v1.Frame.Visible = false
-
-		if v1.OnClose then
-			v1.OnClose()
-		end
-	end
-
-	self.Blocker.Visible = #FloatStack > 0
-end
-
-function tbl13:CloseFloating()
+function Window:CloseFloating()
 	self:CloseFloatingFrom(1)
 end
 
-function tbl13:ToggleFloating(arg2, arg3, arg4)
-	for _, v1 in ipairs(self.FloatStack) do
-		if v1 == arg2 then
-			self:CloseFloatingFrom(arg2.Depth)
+function Window:ToggleFloating(panel, anchor, matchWidth)
+	for _, open in ipairs(self.FloatStack) do
+		if open == panel then
+			self:CloseFloatingFrom(panel.Depth)
 			return
 		end
 	end
+	self:CloseFloatingFrom(panel.Depth)
 
-	self:CloseFloatingFrom(arg2.Depth)
-	local Scale = self.Scale.Scale
-	local v2 = (arg3.AbsolutePosition.X - self.Main.AbsolutePosition.X) / Scale
-	local v3 = (arg3.AbsolutePosition.Y - self.Main.AbsolutePosition.Y) / Scale
-	local v4 = arg3.AbsoluteSize.Y / Scale
+	local scale = self.Scale.Scale
+	local originX = (anchor.AbsolutePosition.X - self.Main.AbsolutePosition.X) / scale
+	local originY = (anchor.AbsolutePosition.Y - self.Main.AbsolutePosition.Y) / scale
+	local height = anchor.AbsoluteSize.Y / scale
 
-	if arg4 then
-		arg2.Frame.Size = UDim2.fromOffset(arg3.AbsoluteSize.X / Scale, 0)
+	if matchWidth then
+		panel.Frame.Size = UDim2.fromOffset(anchor.AbsoluteSize.X / scale, 0)
 	end
-
-	arg2.Frame.Position = UDim2.fromOffset(v2, v3 + v4 + 4)
-	arg2.Frame.Visible = true
-	table.insert(self.FloatStack, arg2)
+	panel.Frame.Position = UDim2.fromOffset(originX, originY + height + 4)
+	panel.Frame.Visible = true
+	table.insert(self.FloatStack, panel)
 	self.Blocker.Visible = true
+	if panel.OnOpen then panel.OnOpen() end
 
-	if arg2.OnOpen then
-		arg2.OnOpen()
-	end
-
-	local Position = arg2.Frame.Position
-	arg2.Frame.Position = Position - UDim2.fromOffset(0, 4)
-	func14(arg2.Frame, {Position = Position}, tweenInfo1)
+	local target = panel.Frame.Position
+	panel.Frame.Position = target - UDim2.fromOffset(0, 4)
+	Tween(panel.Frame, { Position = target }, EASE_FAST)
 end
 
-function tbl13.Tab(arg1, arg2, arg3)
-	local v1 = type(arg2) == "table" and arg2 or {Title = arg2, Icon = arg3}
-	local v2 = v1.Title or v1.Text or "tab"
+function Window:Tab(name, icon)
+	local opts = type(name) == "table" and name or { Title = name, Icon = icon }
+	local title = opts.Title or opts.Text or "tab"
 
-	local tbl1 = {
+	local page = New("ScrollingFrame", {
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
-		CanvasSize = UDim2.new()
-	}
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollBarThickness = 3,
+		ScrollBarImageColor3 = Theme.AccentDim,
+		VerticalScrollBarInset = Enum.ScrollBarInset.None,
+		Visible = false,
+		Parent = self.Body,
+	})
+	local pageList = List(page, 14)
+	pageList.SortOrder = Enum.SortOrder.LayoutOrder
+	Pad(page, 2, 8, 2, 8)
 
-	tbl1.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	tbl1.ScrollBarThickness = 3
-	tbl1.ScrollBarImageColor3 = tbl.AccentDim
-	tbl1.ScrollBarImageTransparency = 0.3
-	tbl1.VerticalScrollBarInset = Enum.ScrollBarInset.None
-	tbl1.Visible = false
-	tbl1.Parent = arg1.Body
-	tbl1.ThemeTag = {ScrollBarImageColor3 = "AccentDim"}
-	local v3 = func8("ScrollingFrame", tbl1)
-	func12(v3, tbl6.SectionTitleStyle == "border" and 22 or 14).SortOrder =
-		Enum.SortOrder.LayoutOrder
-	func11(v3, tbl6.SectionTitleStyle == "border" and 12 or 2, 8, 2, 8)
-	local v4 = setmetatable({Window = arg1, Page = v3, Columns = {}, Name = v2, Order = 0}, tbl12)
-	local v5 = arg1.TabStyle == "side"
-	local tbl2 = {}
-	local uDim2
+	local tab = setmetatable({
+		Window = self,
+		Page = page,
+		Columns = {},
+		Name = title,
+		Order = 0,
+	}, Tab)
 
-	if v5 then
-		uDim2 = UDim2.new(1, 0, 0, 30)
-		if not uDim2 then
-			uDim2 = UDim2.new(0, 0, 1, 0)
-		end
-	else
-		uDim2 = UDim2.new(0, 0, 1, 0)
+	local side = self.TabStyle == "side"
+
+	local button = New("TextButton", {
+		Size = side and UDim2.new(1, 0, 0, 30) or UDim2.new(0, 0, 1, 0),
+		AutomaticSize = (not side) and Enum.AutomaticSize.X or Enum.AutomaticSize.None,
+		BackgroundColor3 = Theme.Field,
+		BackgroundTransparency = 1,
+		AutoButtonColor = false,
+		Text = "",
+		LayoutOrder = self:NextTabOrder(),
+		Parent = self.TabBar,
+	})
+	if side then Corner(button, 5) end
+
+	local row = New("Frame", {
+		Size = side and UDim2.new(1, -20, 1, 0) or UDim2.new(0, 0, 1, 0),
+		Position = side and UDim2.fromOffset(10, 0) or UDim2.fromOffset(0, 0),
+		AutomaticSize = (not side) and Enum.AutomaticSize.X or Enum.AutomaticSize.None,
+		BackgroundTransparency = 1,
+		Parent = button,
+	})
+	local rowList = List(row, 7, Enum.FillDirection.Horizontal)
+	rowList.VerticalAlignment = Enum.VerticalAlignment.Center
+
+	local icon = AttachIcon(row, opts.Icon, Theme.TextDim, 15)
+	if icon then
+		icon.Position = UDim2.fromOffset(0, 0)
+		icon.LayoutOrder = 1
 	end
 
-	tbl2.Size = uDim2
-	tbl2.AutomaticSize = not v5 and Enum.AutomaticSize.X or Enum.AutomaticSize.None
-	tbl2.BackgroundColor3 = tbl.Field
-	tbl2.BackgroundTransparency = 1
-	tbl2.AutoButtonColor = false
-	tbl2.Text = ""
-	tbl2.LayoutOrder = arg1:NextTabOrder()
-	tbl2.Parent = arg1.TabBar
-	tbl2.ThemeTag = {BackgroundColor3 = "Field"}
-	local v6 = func8("TextButton", tbl2)
+	local label = Label(row, title, Theme.TextDim, Theme.TextSize + 1)
+	label.Size = side and UDim2.new(1, icon and -22 or 0, 1, 0) or UDim2.new(0, 0, 1, 0)
+	label.AutomaticSize = (not side) and Enum.AutomaticSize.X or Enum.AutomaticSize.None
+	label.TextTruncate = Enum.TextTruncate.AtEnd
+	label.LayoutOrder = 2
 
-	if v5 then
-		func9(v6, 5)
-		func8(
-			"Frame",
-			{
-				Size = UDim2.fromOffset(2, 0),
-				AnchorPoint = Vector2.new(0, 0.5),
-				Position = UDim2.new(0, 0, 0.5, 0),
-				BackgroundColor3 = tbl.Accent,
-				BackgroundTransparency = 1,
-				BorderSizePixel = 0,
-				Name = "ActiveBar",
-				ZIndex = 2,
-				Parent = v6,
-				ThemeTag = {BackgroundColor3 = "Accent"}
-			}
-		)
-		func9(v6:FindFirstChild("ActiveBar") or v6, 2)
-	end
+	tab.Button = button
+	tab.Label = label
+	tab.Icon = icon
 
-	local tbl3 = {}
-	local uDim21
-
-	if v5 then
-		uDim21 = UDim2.new(1, -20, 1, 0)
-		if not uDim21 then
-			uDim21 = UDim2.new(0, 0, 1, 0)
-		end
-	else
-		uDim21 = UDim2.new(0, 0, 1, 0)
-	end
-
-	tbl3.Size = uDim21
-	tbl3.Position = v5 and UDim2.fromOffset(10, 0) or UDim2.fromOffset(0, 0)
-	tbl3.AutomaticSize = not v5 and Enum.AutomaticSize.X or Enum.AutomaticSize.None
-	tbl3.BackgroundTransparency = 1
-	tbl3.Parent = v6
-	local v7 = func8("Frame", tbl3)
-	func12(v7, 7, Enum.FillDirection.Horizontal).VerticalAlignment = Enum.VerticalAlignment.Center
-	local v8 = func26(v7, v1.Icon, tbl.TextDim, 15)
-
-	if v8 then
-		v8.Position = UDim2.fromOffset(0, 0)
-		v8.LayoutOrder = 1
-	end
-
-	local v9 = func13(v7, v2, tbl.TextDim, tbl.TextSize + 1)
-	v9.Size = v5 and UDim2.new(1, v8 and -22 or 0, 1, 0) or UDim2.new(0, 0, 1, 0)
-	v9.AutomaticSize = not v5 and Enum.AutomaticSize.X or Enum.AutomaticSize.None
-	v9.TextTruncate = Enum.TextTruncate.AtEnd
-	v9.LayoutOrder = 2
-	v4.Button = v6
-	v4.Label = v9
-	v4.Icon = v8
-	v4.Row = v7
-
-	if v5 and arg1.Collapsed then
-		arg1:ApplyCollapsedTab(v4, true)
-	end
-
-	local v10 = v5 and v6:FindFirstChild("ActiveBar") or nil
-
-	function v4:SetActive(arg2, arg3)
-		local v1 = arg3 and tweenInfo1 or TweenInfo.new(0)
-		local v2 = arg2 and "Accent" or "TextDim"
-		local v3 = tbl[v2]
-		tbl6:Tag(v9, {TextColor3 = v2})
-
-		if v8 then
-			tbl6:Tag(v8, {ImageColor3 = v2})
-		end
-
-		if v10 then
-			tbl6:Tag(v10, {BackgroundColor3 = "Accent"})
-		end
-
-		TweenService:Create(v9, v1 or tweenInfo, {TextColor3 = v3}):Play()
-
-		if v8 then
-			TweenService:Create(v8, v1 or tweenInfo, {ImageColor3 = v3}):Play()
-		end
-
-		if v5 then
-			TweenService:Create(v6, v1 or tweenInfo, {BackgroundTransparency = arg2 and 0.85 or 1})
-				:Play()
-			if v10 then
-				TweenService:Create(
-					v10,
-					v1 or tweenInfo,
-					{BackgroundTransparency = arg2 and 0 or 1}
-				)
-					:Play()
-			end
+	function tab:SetActive(active, animate)
+		local info = animate and EASE_FAST or TweenInfo.new(0)
+		local color = active and Theme.Accent or Theme.TextDim
+		Tween(label, { TextColor3 = color }, info)
+		if icon then Tween(icon, { ImageColor3 = color }, info) end
+		if side then
+			Tween(button, { BackgroundTransparency = active and 0 or 1 }, info)
 		end
 	end
 
-	table.insert(arg1.Tabs, v4)
-	local connection = v6.Activated:Connect(function()
-		arg1:SetTab(v4)
+	table.insert(self.Tabs, tab)
+
+	Library:OnRepaint(function()
+		tab:SetActive(self.ActiveTab == tab, false)
 	end)
-	table.insert(tbl6.Connections, connection)
-	local connection1 = v6.MouseEnter:Connect(function()
-		if arg1.ActiveTab == v4 then
-			return
-		end
 
-		TweenService:Create(v9, tweenInfo1 or tweenInfo, {TextColor3 = tbl.Text}):Play()
+	Track(button.Activated:Connect(function()
+		self:SetTab(tab)
+	end))
+	Track(button.MouseEnter:Connect(function()
+		if self.ActiveTab == tab then return end
+		Tween(label, { TextColor3 = Theme.Text }, EASE_FAST)
+		if icon then Tween(icon, { ImageColor3 = Theme.Text }, EASE_FAST) end
+		if side then Tween(button, { BackgroundTransparency = 0.55 }, EASE_FAST) end
+	end))
+	Track(button.MouseLeave:Connect(function()
+		if self.ActiveTab == tab then return end
+		Tween(label, { TextColor3 = Theme.TextDim }, EASE_FAST)
+		if icon then Tween(icon, { ImageColor3 = Theme.TextDim }, EASE_FAST) end
+		if side then Tween(button, { BackgroundTransparency = 1 }, EASE_FAST) end
+	end))
+	Track(page:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
+		self:CloseFloating()
+	end))
 
-		if v8 then
-			TweenService:Create(v8, tweenInfo1 or tweenInfo, {ImageColor3 = tbl.Text}):Play()
-		end
-
-		if v5 then
-			TweenService:Create(v6, tweenInfo1 or tweenInfo, {BackgroundTransparency = 0.55}):Play()
-		end
-	end)
-	table.insert(tbl6.Connections, connection1)
-	local connection2 = v6.MouseLeave:Connect(function()
-		if arg1.ActiveTab == v4 then
-			return
-		end
-
-		TweenService:Create(v9, tweenInfo1 or tweenInfo, {TextColor3 = tbl.TextDim}):Play()
-
-		if v8 then
-			TweenService:Create(v8, tweenInfo1 or tweenInfo, {ImageColor3 = tbl.TextDim}):Play()
-		end
-
-		if v5 then
-			TweenService:Create(v6, tweenInfo1 or tweenInfo, {BackgroundTransparency = 1}):Play()
-		end
-	end)
-	table.insert(tbl6.Connections, connection2)
-	local connection3 = v3:GetPropertyChangedSignal("CanvasPosition")
-		:Connect(function()
-			arg1:CloseFloating()
-		end)
-	table.insert(tbl6.Connections, connection3)
-
-	if not arg1.ActiveTab then
-		arg1:SetTab(v4)
-	end
-
-	return v4
+	if not self.ActiveTab then self:SetTab(tab) end
+	return tab
 end
 
-function tbl13:NextTabOrder()
+function Window:NextTabOrder()
 	self.TabOrder = (self.TabOrder or 0) + 1
 	return self.TabOrder
 end
 
-function tbl13.TabDivider(arg1, arg2)
-	if arg1.TabStyle ~= "side" then
-		return nil
+function Window:TabDivider(opts)
+	if self.TabStyle ~= "side" then return nil end
+	opts = opts or {}
+
+	local holder = New("Frame", {
+		Size = UDim2.new(1, 0, 0, opts.Height or 11),
+		BackgroundTransparency = 1,
+		LayoutOrder = self:NextTabOrder(),
+		Parent = self.TabBar,
+	})
+
+	local inset = opts.Inset or 12
+	local line = New("Frame", {
+		Size = UDim2.new(1, -inset * 2, 0, 1),
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, inset, 0.5, 0),
+		BackgroundColor3 = Theme.BorderSoft,
+		BorderSizePixel = 0,
+		Parent = holder,
+	})
+
+	if opts.Text then
+		holder.Size = UDim2.new(1, 0, 0, opts.Height or 24)
+		line:Destroy()
+		local label = Label(holder, opts.Text, Theme.TextDim, Theme.TextSize - 2)
+		label.Position = UDim2.fromOffset(inset, 0)
+		label.Size = UDim2.new(1, -inset * 2, 1, 0)
+		label.TextYAlignment = Enum.TextYAlignment.Bottom
+		return { Instance = holder, Label = label }
 	end
 
-	local v1 = arg2 or {}
-	local v2 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, v1.Height or 11),
-			BackgroundTransparency = 1,
-			LayoutOrder = arg1:NextTabOrder(),
-			Parent = arg1.TabBar
-		}
-	)
-	arg1.TabDividers = arg1.TabDividers or {}
-	local v3 = v1.Inset or 12
-	local v4 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, -v3 * 2, 0, 1),
-			AnchorPoint = Vector2.new(0, 0.5),
-			Position = UDim2.new(0, v3, 0.5, 0),
-			BackgroundColor3 = tbl.BorderSoft,
-			BorderSizePixel = 0,
-			Parent = v2,
-			ThemeTag = {BackgroundColor3 = "BorderSoft"}
-		}
-	)
-
-	if v1.Text then
-		v2.Size = UDim2.new(1, 0, 0, v1.Height or 24)
-		v4:Destroy()
-		local v5 = func13(v2, v1.Text, tbl.TextDim, tbl.TextSize - 2)
-		v5.Position = UDim2.fromOffset(v3, 0)
-		v5.Size = UDim2.new(1, -v3 * 2, 1, 0)
-		v5.TextYAlignment = Enum.TextYAlignment.Bottom
-		v5.Visible = not arg1.Collapsed
-		local tbl1 = {Instance = v2, Label = v5}
-		table.insert(arg1.TabDividers, tbl1)
-		return tbl1
-	end
-
-	return {Instance = v2, Line = v4}
+	return { Instance = holder, Line = line }
 end
 
-function tbl13:SetTab(arg2)
-	local v1 = arg2
-
-	if type(arg2) == "string" then
-		for _, tab in ipairs(self.Tabs) do
-			if tab.Name == arg2 then
-				v1 = tab
-				break
-			end
+function Window:SetTab(tab)
+	if type(tab) == "string" then
+		for _, t in ipairs(self.Tabs) do
+			if t.Name == tab then tab = t break end
 		end
 	end
-
-	if self.ActiveTab == v1 then
-		return
-	end
-
+	if self.ActiveTab == tab then return end
 	self:CloseFloating()
-
-	if self.ClearSearch then
-		self.ClearSearch()
-	end
-
 	if self.ActiveTab then
 		self.ActiveTab.Page.Visible = false
 		self.ActiveTab:SetActive(false, true)
 	end
-
-	self.ActiveTab = v1
-	v1.Page.Visible = true
-	v1.Page.Position = UDim2.fromOffset(0, 6)
-	func14(v1.Page, {Position = UDim2.fromOffset(0, 0)})
-	v1:SetActive(true, true)
+	self.ActiveTab = tab
+	tab.Page.Visible = true
+	tab.Page.Position = UDim2.fromOffset(0, 6)
+	Tween(tab.Page, { Position = UDim2.fromOffset(0, 0) })
+	tab:SetActive(true, true)
 end
 
-function tbl13.Action(arg1, arg2, arg3)
-	local v1 = func8(
-		"TextButton",
-		{
-			Size = UDim2.new(0, 0, 1, 0),
-			AutomaticSize = Enum.AutomaticSize.X,
-			BackgroundTransparency = 1,
-			AutoButtonColor = false,
-			Text = arg2,
-			TextColor3 = tbl.Accent,
-			TextSize = tbl.TextSize,
-			Font = tbl.FontMedium,
-			Parent = arg1.Footer,
-			ThemeTag = {TextColor3 = "Accent"}
-		}
-	)
-	local connection = v1.MouseEnter:Connect(function()
-		TweenService:Create(v1, tweenInfo1 or tweenInfo, {TextColor3 = tbl.AccentSoft}):Play()
-	end)
-	table.insert(tbl6.Connections, connection)
-	local connection1 = v1.MouseLeave:Connect(function()
-		TweenService:Create(v1, tweenInfo1 or tweenInfo, {TextColor3 = tbl.Accent}):Play()
-	end)
-	table.insert(tbl6.Connections, connection1)
-	local connection2 = v1.Activated:Connect(function()
-		tbl6:SafeCallback("action", arg3)
-	end)
-	table.insert(tbl6.Connections, connection2)
-	return v1
+function Window:Action(text, callback)
+	local btn = New("TextButton", {
+		Size = UDim2.new(0, 0, 1, 0),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundTransparency = 1,
+		AutoButtonColor = false,
+		Text = text,
+		TextColor3 = Theme.Accent,
+		TextSize = Theme.TextSize,
+		Font = Theme.FontMedium,
+		Parent = self.Footer,
+	})
+	Track(btn.MouseEnter:Connect(function()
+		Tween(btn, { TextColor3 = Theme.AccentSoft }, EASE_FAST)
+	end))
+	Track(btn.MouseLeave:Connect(function()
+		Tween(btn, { TextColor3 = Theme.Accent }, EASE_FAST)
+	end))
+	Track(btn.Activated:Connect(function()
+		Library:SafeCallback("action", callback)
+	end))
+	return btn
 end
 
-function tbl13.SetUserScale(arg1, arg2)
-	arg1.UserScale = math.clamp(tonumber(arg2) or 1, 0.6, 1.4)
-
-	if arg1.Refit then
-		arg1.Refit()
-	end
-
-	return arg1.UserScale
+function Window:SetUserScale(value)
+	self.UserScale = math.clamp(tonumber(value) or 1, 0.6, 1.4)
+	if self.Refit then self.Refit() end
+	return self.UserScale
 end
 
-function tbl13.SetOpacity(arg1, arg2)
-	arg1.Opacity = math.clamp(tonumber(arg2) or 1, 0.2, 1)
-	arg1.Main.BackgroundTransparency = 1 - arg1.Opacity
-	return arg1.Opacity
+function Window:SetOpacity(alpha)
+	self.Opacity = math.clamp(tonumber(alpha) or 1, 0.2, 1)
+	self.Main.BackgroundTransparency = 1 - self.Opacity
+	return self.Opacity
 end
 
-function tbl13:SetSize(arg2, arg3)
-	self.Width = math.max(arg2, self.MinWidth)
-	self.Height = math.max(arg3, self.MinHeight)
+function Window:SetSize(width, height)
+	self.Width = math.max(width, self.MinWidth)
+	self.Height = math.max(height, self.MinHeight)
 	self.Main.Size = UDim2.fromOffset(self.Width, self.Height)
-
-	if self.Refit then
-		self.Refit()
-	end
+	if self.Refit then self.Refit() end
 end
 
-function tbl13.IconAction(arg1, arg2, arg3, arg4)
-	if not arg1.FooterLeft then
-		return nil
+function Window:IconAction(icon, callback, order)
+	if not self.FooterLeft then return nil end
+
+	local button = New("ImageButton", {
+		Size = UDim2.fromOffset(18, 18),
+		BackgroundTransparency = 1,
+		ImageColor3 = Theme.TextDim,
+		LayoutOrder = order or 1,
+		Parent = self.FooterLeft,
+	})
+
+	local resolved = ResolveIcon(icon)
+	if resolved then
+		button.Image = resolved.Image
+		if resolved.RectOffset then button.ImageRectOffset = resolved.RectOffset end
+		if resolved.RectSize then button.ImageRectSize = resolved.RectSize end
 	end
 
-	local v1 = func8(
-		"ImageButton",
-		{
-			Size = UDim2.fromOffset(18, 18),
-			BackgroundTransparency = 1,
-			ImageColor3 = tbl.TextDim,
-			LayoutOrder = arg4 or 1,
-			Parent = arg1.FooterLeft,
-			ThemeTag = {ImageColor3 = "TextDim"}
-		}
-	)
-	local v2 = func21(arg2)
+	Track(button.MouseEnter:Connect(function()
+		Tween(button, { ImageColor3 = Theme.Accent }, EASE_FAST)
+	end))
+	Track(button.MouseLeave:Connect(function()
+		Tween(button, { ImageColor3 = Theme.TextDim }, EASE_FAST)
+	end))
+	Track(button.Activated:Connect(function()
+		Library:SafeCallback("action", callback)
+	end))
 
-	if v2 then
-		v1.Image = v2.Image
-
-		if v2.RectOffset then
-			v1.ImageRectOffset = v2.RectOffset
-		end
-
-		if v2.RectSize then
-			v1.ImageRectSize = v2.RectSize
-		end
-	end
-
-	local connection = v1.MouseEnter:Connect(function()
-		TweenService:Create(v1, tweenInfo1 or tweenInfo, {ImageColor3 = tbl.Accent}):Play()
-	end)
-	table.insert(tbl6.Connections, connection)
-	local connection1 = v1.MouseLeave:Connect(function()
-		TweenService:Create(v1, tweenInfo1 or tweenInfo, {ImageColor3 = tbl.TextDim}):Play()
-	end)
-	table.insert(tbl6.Connections, connection1)
-	local connection2 = v1.Activated:Connect(function()
-		tbl6:SafeCallback("action", arg3)
-	end)
-	table.insert(tbl6.Connections, connection2)
-	return v1
+	return button
 end
 
-function tbl13:Modal(arg2)
-	local v1 = arg2 or {}
-	local v2 = func8(
-		"Frame",
-		{
-			Size = UDim2.fromScale(1, 1),
-			BackgroundTransparency = 1,
-			Visible = false,
-			ZIndex = 200,
-			Parent = self.Main
-		}
-	)
-	local v3 = func8(
-		"TextButton",
-		{
-			Size = UDim2.fromScale(1, 1),
-			BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-			ThemeTag = {BackgroundColor3 = false},
-			BackgroundTransparency = 1,
-			AutoButtonColor = false,
-			Text = "",
-			ZIndex = 200,
-			Parent = v2
-		}
-	)
-	func9(v3, 10)
-	local v4 = func8(
-		"Frame",
-		{
+function Window:Modal(opts)
+	opts = opts or {}
+	local window = self
+
+	local root = New("Frame", {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Visible = false,
+		ZIndex = 200,
+		Parent = self.Main,
+	})
+
+	local scrim = New("TextButton", {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Color3.fromRGB(0, 0, 0),
+		BackgroundTransparency = 1,
+		AutoButtonColor = false,
+		Text = "",
+		ZIndex = 200,
+		Parent = root,
+	})
+	Corner(scrim, 10)
+
+	local card = New("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = (opts.Height and opts.Height > 1)
+			and UDim2.fromOffset(opts.Width or 340, opts.Height)
+			or UDim2.new(0, opts.Width or 340, opts.Height or 0.78, 0),
+		BackgroundColor3 = Theme.Window,
+		BorderSizePixel = 0,
+		Active = true,
+		ZIndex = 210,
+		Parent = root,
+	})
+	Corner(card, 10)
+	Stroke(card, Theme.WindowBorder)
+	local cardScale = New("UIScale", { Parent = card })
+
+	local header = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 38),
+		BackgroundTransparency = 1,
+		ZIndex = 210,
+		Parent = card,
+	})
+	local heading = Label(header, opts.Title or "panel", Theme.TextBright, 14, Theme.FontMedium)
+	heading.Position = UDim2.fromOffset(14, 0)
+	heading.Size = UDim2.new(1, -48, 1, 0)
+	heading.ZIndex = 210
+
+	local close = New("TextButton", {
+		Size = UDim2.fromOffset(20, 20),
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -12, 0.5, 0),
+		BackgroundTransparency = 1,
+		AutoButtonColor = false,
+		Text = "",
+		ZIndex = 210,
+		Parent = header,
+	})
+	local closeBars = {}
+	for i = 1, 2 do
+		local bar = New("Frame", {
+			Size = UDim2.fromOffset(13, 2),
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.5),
-			Size = v1.Height and v1.Height > 1 and UDim2.fromOffset(v1.Width or 340, v1.Height)
-				or UDim2.new(0, v1.Width or 340, v1.Height or 0.78, 0),
-			BackgroundColor3 = tbl.Window,
+			Rotation = i == 1 and 45 or -45,
+			BackgroundColor3 = Theme.TextDim,
 			BorderSizePixel = 0,
-			Active = true,
 			ZIndex = 210,
-			Parent = v2,
-			ThemeTag = {BackgroundColor3 = "Window"}
-		}
-	)
-	func9(v4, 10)
-	func10(v4, tbl.WindowBorder)
-	local v5 = func8("UIScale", {Parent = v4})
-	local v6 = func8(
-		"Frame",
-		{Size = UDim2.new(1, 0, 0, 38), BackgroundTransparency = 1, ZIndex = 210, Parent = v4}
-	)
-	local v7 = func13(v6, v1.Title or "panel", tbl.TextBright, 14, tbl.FontMedium)
-	v7.Position = UDim2.fromOffset(14, 0)
-	v7.Size = UDim2.new(1, -48, 1, 0)
-	v7.ZIndex = 210
-	local v8 = func8(
-		"TextButton",
-		{
-			Size = UDim2.fromOffset(20, 20),
-			AnchorPoint = Vector2.new(1, 0.5),
-			Position = UDim2.new(1, -12, 0.5, 0),
-			BackgroundTransparency = 1,
-			AutoButtonColor = false,
-			Text = "",
-			ZIndex = 210,
-			Parent = v6
-		}
-	)
-	local tbl1 = {}
-
-	for i = 1, 2 do
-		local v9 = func8(
-			"Frame",
-			{
-				Size = UDim2.fromOffset(13, 2),
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(0.5, 0.5),
-				Rotation = i == 1 and 45 or -45,
-				BackgroundColor3 = tbl.TextDim,
-				BorderSizePixel = 0,
-				ZIndex = 210,
-				Parent = v8,
-				ThemeTag = {BackgroundColor3 = "TextDim"}
-			}
-		)
-		func8("UICorner", {CornerRadius = UDim.new(0, 1), Parent = v9})
-		func8("UICorner", {CornerRadius = UDim.new(0, 1), Parent = v9})
-		tbl1[i] = v9
+			Parent = close,
+		})
+		Corner(bar, 1)
+		closeBars[i] = bar
 	end
 
-	func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 1),
-			Position = UDim2.new(0, 0, 0, 38),
-			BackgroundColor3 = tbl.BorderSoft,
-			BorderSizePixel = 0,
-			ZIndex = 210,
-			Parent = v4,
-			ThemeTag = {BackgroundColor3 = "BorderSoft"}
-		}
-	)
+	New("Frame", {
+		Size = UDim2.new(1, 0, 0, 1),
+		Position = UDim2.new(0, 0, 0, 38),
+		BackgroundColor3 = Theme.BorderSoft,
+		BorderSizePixel = 0,
+		ZIndex = 210,
+		Parent = card,
+	})
 
-	local tbl2 = {
+	local scroller = New("ScrollingFrame", {
 		Size = UDim2.new(1, -16, 1, -50),
 		Position = UDim2.fromOffset(8, 45),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
-		CanvasSize = UDim2.new()
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollBarThickness = 3,
+		ScrollBarImageColor3 = Theme.AccentDim,
+		VerticalScrollBarInset = Enum.ScrollBarInset.None,
+		ZIndex = 210,
+		Parent = card,
+	})
+	List(scroller, 9)
+	Pad(scroller, 4, 10, 8, 6)
+
+	local api = {
+		Root = root,
+		Frame = card,
+		Scroller = scroller,
+		Content = NewContainer(self, scroller),
+		Open = false,
 	}
 
-	tbl2.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	tbl2.ScrollBarThickness = 3
-	tbl2.ScrollBarImageColor3 = tbl.AccentDim
-	tbl2.VerticalScrollBarInset = Enum.ScrollBarInset.None
-	tbl2.ZIndex = 210
-	tbl2.Parent = v4
-	tbl2.ThemeTag = {ScrollBarImageColor3 = "AccentDim"}
-	local v10 = func8("ScrollingFrame", tbl2)
-	func12(v10, 9)
-	func11(v10, 4, 10, 8, 6)
-	local tbl3 = {Root = v2, Frame = v4, Scroller = v10}
-	local tbl4 = {Window = self, Container = v10}
-	tbl4.Float = nil
-	tbl3.Content = setmetatable(tbl4, tbl8)
-	tbl3.Open = false
-
-	local function func(arg1)
-		if arg1 then
-			if tbl3.Blur then
-				return
-			end
+	local function setBlur(state)
+		if state then
+			if api.Blur then return end
 			pcall(function()
-				local facilityModalBlur = Instance.new("BlurEffect")
-				facilityModalBlur.Name = "FacilityModalBlur"
-				facilityModalBlur.Size = 0
-				facilityModalBlur.Parent = Lighting
-				tbl3.Blur = facilityModalBlur
-				func14(facilityModalBlur, {Size = v1.Blur or 16})
+				local blur = Instance.new("BlurEffect")
+				blur.Name = "FacilityModalBlur"
+				blur.Size = 0
+				blur.Parent = Lighting
+				api.Blur = blur
+				Tween(blur, { Size = opts.Blur or 16 })
 			end)
-		elseif tbl3.Blur then
-			local Blur = tbl3.Blur
-			tbl3.Blur = nil
+		elseif api.Blur then
+			local blur = api.Blur
+			api.Blur = nil
 			pcall(function()
-				func14(Blur, {Size = 0}).Completed:Once(function()
-					Blur:Destroy()
+				Tween(blur, { Size = 0 }).Completed:Once(function()
+					blur:Destroy()
 				end)
 			end)
 		end
 	end
 
-	function tbl3.SetOpen(self1, open)
-		if open == self1.Open then
-			return
-		end
-
-		self1.Open = open
-
-		if open then
-			self:CloseFloating()
-			v2.Visible = true
-			v3.BackgroundTransparency = 1
-			v5.Scale = 0.96
-			func14(v3, {BackgroundTransparency = v1.Dim or 0.25})
-			func14(v5, {Scale = 1})
-			func(true)
+	function api:SetOpen(state)
+		if state == self.Open then return end
+		self.Open = state
+		if state then
+			window:CloseFloating()
+			root.Visible = true
+			scrim.BackgroundTransparency = 1
+			cardScale.Scale = 0.96
+			Tween(scrim, { BackgroundTransparency = opts.Dim or 0.25 })
+			Tween(cardScale, { Scale = 1 })
+			setBlur(true)
 		else
-			self:CloseFloating()
-			func14(v3, {BackgroundTransparency = 1})
-			func14(v5, {Scale = 0.96}).Completed:Once(function()
-				if not tbl3.Open then
-					v2.Visible = false
-				end
+			window:CloseFloating()
+			Tween(scrim, { BackgroundTransparency = 1 })
+			Tween(cardScale, { Scale = 0.96 }).Completed:Once(function()
+				if not api.Open then root.Visible = false end
 			end)
-			func(false)
-
-			if tbl3.OnClose then
-				task.spawn(tbl3.OnClose)
-			end
+			setBlur(false)
+			if api.OnClose then task.spawn(api.OnClose) end
 		end
 	end
 
-	function tbl3:Toggle()
+	function api:Toggle()
 		self:SetOpen(not self.Open)
 	end
 
-	local connection = v3.Activated:Connect(function()
-		tbl3:SetOpen(false)
-	end)
-	table.insert(tbl6.Connections, connection)
-	local connection1 = v8.Activated:Connect(function()
-		tbl3:SetOpen(false)
-	end)
-	table.insert(tbl6.Connections, connection1)
-	local connection2 = v8.MouseEnter:Connect(function()
-		for _, v1 in ipairs(tbl1) do
-			TweenService:Create(v1, tweenInfo1 or tweenInfo, {BackgroundColor3 = tbl.Danger}):Play()
+	Track(scrim.Activated:Connect(function() api:SetOpen(false) end))
+	Track(close.Activated:Connect(function() api:SetOpen(false) end))
+	Track(close.MouseEnter:Connect(function()
+		for _, bar in ipairs(closeBars) do Tween(bar, { BackgroundColor3 = Theme.Danger }, EASE_FAST) end
+	end))
+	Track(close.MouseLeave:Connect(function()
+		for _, bar in ipairs(closeBars) do Tween(bar, { BackgroundColor3 = Theme.TextDim }, EASE_FAST) end
+	end))
+	Track(UserInputService.InputBegan:Connect(function(input, gpe)
+		if not gpe and api.Open and input.KeyCode == Enum.KeyCode.Escape then
+			api:SetOpen(false)
 		end
-	end)
-	table.insert(tbl6.Connections, connection2)
-	local connection3 = v8.MouseLeave:Connect(function()
-		for _, v1 in ipairs(tbl1) do
-			TweenService:Create(v1, tweenInfo1 or tweenInfo, {BackgroundColor3 = tbl.TextDim})
-				:Play()
-		end
-	end)
-	table.insert(tbl6.Connections, connection3)
-	local connection4 = UserInputService.InputBegan:Connect(function(input, gameProcessed)
-		if not gameProcessed and tbl3.Open and input.KeyCode == Enum.KeyCode.Escape then
-			tbl3:SetOpen(false)
-		end
-	end)
-	table.insert(tbl6.Connections, connection4)
+	end))
+
 	self.Modals = self.Modals or {}
-	table.insert(self.Modals, tbl3)
-	return tbl3
+	table.insert(self.Modals, api)
+	return api
 end
 
-function tbl13.Confirm(arg1, arg2)
-	local v1 = arg2 or {}
-	local v2 = arg1:Modal(
+function Window:Confirm(opts)
+	opts = opts or {}
+
+	local modal = self:Modal({
+		Title = opts.Title or "confirm",
+		Width = opts.Width or 280,
+		Height = opts.Height or 150,
+		Dim = opts.Dim or 0.45,
+		Blur = opts.Blur or 10,
+	})
+
+	local content = modal.Content
+	content:Label(opts.Text or "are you sure?", { Style = "text" })
+
+	modal.Scroller.Size = UDim2.new(1, -16, 1, -95)
+
+	local answered = false
+	local function answer(callback)
+		answered = true
+		modal:SetOpen(false)
+		Library:SafeCallback("action", callback)
+	end
+
+	local footer = New("Frame", {
+		Size = UDim2.new(1, -24, 0, 30),
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 12, 1, -12),
+		BackgroundTransparency = 1,
+		ZIndex = modal.Frame.ZIndex,
+		Parent = modal.Frame,
+	})
+	local footerContainer = NewContainer(self, footer)
+	footerContainer:ButtonRow({
 		{
-			Title = v1.Title or "confirm",
-			Width = v1.Width or 280,
-			Height = v1.Height or 150,
-			Dim = v1.Dim or 0.45,
-			Blur = v1.Blur or 10
-		}
-	)
-	v2.Content:Label(v1.Text or "are you sure?", {Style = "text"})
-	v2.Scroller.Size = UDim2.new(1, -16, 1, -95)
-	local flag = false
-
-	local function func(arg1)
-		flag = true
-		v2:SetOpen(false)
-		tbl6:SafeCallback("action", arg1)
-	end
-
-	local v3 = func8(
-		"Frame",
+			Text = opts.Confirm or "save",
+			Callback = function() answer(opts.OnConfirm) end,
+		},
 		{
-			Size = UDim2.new(1, -24, 0, 30),
-			AnchorPoint = Vector2.new(0, 1),
-			Position = UDim2.new(0, 12, 1, -12),
-			BackgroundTransparency = 1,
-			ZIndex = v2.Frame.ZIndex,
-			Parent = v2.Frame
-		}
-	)
-	local tbl = {Window = arg1, Container = v3}
-	tbl.Float = nil
-	setmetatable(tbl, tbl8):ButtonRow(
-		{
-			{
-				Text = v1.Confirm or "save",
-				Callback = function()
-					func(v1.OnConfirm)
-				end,
-			},
-			{
-				Text = v1.Cancel or "discard",
-				Callback = function()
-					func(v1.OnCancel)
-				end,
-			}
-		}
-	)
+			Text = opts.Cancel or "discard",
+			Callback = function() answer(opts.OnCancel) end,
+		},
+	})
 
-	function v2.OnClose()
-		if not flag and v1.OnDismiss then
-			task.spawn(v1.OnDismiss)
-		end
-		flag = false
+	modal.OnClose = function()
+		if not answered and opts.OnDismiss then task.spawn(opts.OnDismiss) end
+		answered = false
 	end
 
-	v2:SetOpen(true)
-	return v2
+	modal:SetOpen(true)
+	return modal
 end
 
-function tbl13:ApplyCollapsedTab(arg2, arg3)
-	if not arg2.Row or not arg2.Label then
-		return
-	end
-	if arg3 then
-		arg2.Row.Position = UDim2.fromOffset(arg2.Icon and 13 or 0, 0)
-		arg2.Row.Size = UDim2.new(1, arg2.Icon and -13 or 0, 1, 0)
-
-		if arg2.Icon then
-			arg2.Label.Visible = false
-		else
-			arg2.Label.Text = string.upper(string.sub(arg2.Name or "?", 1, 1))
-			arg2.Label.Size = UDim2.fromScale(1, 1)
-			arg2.Label.TextXAlignment = Enum.TextXAlignment.Center
-		end
-	else
-		arg2.Row.Position = UDim2.fromOffset(10, 0)
-		arg2.Row.Size = UDim2.new(1, -20, 1, 0)
-		arg2.Label.Visible = true
-		arg2.Label.Text = arg2.Name
-		arg2.Label.Size = UDim2.new(1, arg2.Icon and -22 or 0, 1, 0)
-		arg2.Label.TextXAlignment = Enum.TextXAlignment.Left
-	end
-end
-
-function tbl13:SetCollapsed(arg2)
-	if self.TabStyle ~= "side" or not self.SetSidebarWidth then
-		return false
-	end
-
-	local v1 = arg2 and true or false
-	self.Collapsed = v1
-	self.SetSidebarWidth(v1 and self.CollapsedWidth or self.TabWidth, true)
-
-	for _, tab in ipairs(self.Tabs) do
-		self:ApplyCollapsedTab(tab, v1)
-	end
-
-	for _, v2 in ipairs(self.TabDividers or {}) do
-		if v2.Label then
-			v2.Label.Visible = not v1
-		end
-	end
-
-	if self.CollapseButton then
-		self.CollapseButton.Rotate(v1)
-	end
-
-	return v1
-end
-
-function tbl13:ToggleCollapsed()
-	return self:SetCollapsed(not self.Collapsed)
-end
-
-function tbl13:SetVisible(visible)
-	self.Visible = visible
-	if visible then
+function Window:SetVisible(state)
+	self.Visible = state
+	if state then
 		self.Main.Visible = true
 		self.Scale.Scale = self.BaseScale * 0.97
-		func14(self.Scale, {Scale = self.BaseScale}, tweenInfo1)
+		Tween(self.Scale, { Scale = self.BaseScale }, EASE_FAST)
 	else
 		self:CloseFloating()
-
-		for _, v1 in ipairs(self.Modals or {}) do
-			v1:SetOpen(false)
-		end
-
-		func14(self.Scale, {Scale = self.BaseScale * 0.97}, tweenInfo1).Completed:Once(function()
-			if not self.Visible then
-				self.Main.Visible = false
-			end
+		for _, modal in ipairs(self.Modals or {}) do modal:SetOpen(false) end
+		Tween(self.Scale, { Scale = self.BaseScale * 0.97 }, EASE_FAST).Completed:Once(function()
+			if not self.Visible then self.Main.Visible = false end
 		end)
 	end
 end
 
-function tbl6.Window(_, arg2)
-	local v1 = arg2 or {}
-	local v2 = v1.Width or 620
-	local v3 = v1.Height or 560
+function Library:Window(opts)
+	opts = opts or {}
+	local width = opts.Width or 620
+	local height = opts.Height or 560
 
-	local function func1()
-		local v2 = (v1.ThemeFolder or v1.Folder or "Facility") .. "/settings/theme.json"
+	local gui = New("ScreenGui", {
+		Name = opts.Name or "Facility",
+		ResetOnSpawn = false,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		AutoLocalize = false,
+		IgnoreGuiInset = true,
+		DisplayOrder = 999,
+	})
+	ParentGui(gui)
 
-		if not (isfile and isfile(v2)) then
-			return
-		end
+	local main = New("Frame", {
+		Size = UDim2.fromOffset(width, height),
+		Position = opts.Position or UDim2.fromScale(0.5, 0.5),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundColor3 = Theme.Window,
+		BackgroundTransparency = Theme.WindowAlpha,
+		BorderSizePixel = 0,
+		Parent = gui,
+	})
+	Corner(main, 10)
+	Stroke(main, Theme.WindowBorder)
+	local scale = New("UIScale", { Parent = main })
 
-		local v3 = readfile(v2)
+	local topBar = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 46),
+		BackgroundColor3 = Theme.TopBar,
+		BorderSizePixel = 0,
+		Parent = main,
+	})
+	Corner(topBar, 10)
+	New("Frame", {
+		Size = UDim2.new(1, 0, 0, 12),
+		Position = UDim2.new(0, 0, 1, -12),
+		BackgroundColor3 = Theme.TopBar,
+		BorderSizePixel = 0,
+		Parent = topBar,
+	})
+	local title = New("Frame", {
+		Size = UDim2.new(0, 0, 1, 0),
+		Position = UDim2.fromOffset(16, 0),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundTransparency = 1,
+		Parent = topBar,
+	})
+	local titleList = List(title, 0, Enum.FillDirection.Horizontal)
+	titleList.VerticalAlignment = Enum.VerticalAlignment.Center
 
-		if not v3 then
-			return
-		end
+	local titleName = Label(title, opts.Title or "facility", Theme.TextBright, 14, Theme.FontMedium)
+	titleName.Size = UDim2.new(0, 0, 1, 0)
+	titleName.AutomaticSize = Enum.AutomaticSize.X
 
-		local ok, result = pcall(function()
-			return game:GetService("HttpService"):JSONDecode(v3)
-		end)
+	local titleSuffix = Label(title, opts.Suffix or ".app", Theme.Accent, 14, Theme.FontMedium)
+	titleSuffix.Size = UDim2.new(0, 0, 1, 0)
+	titleSuffix.AutomaticSize = Enum.AutomaticSize.X
+	titleSuffix.LayoutOrder = 2
 
-		if not ok or type(result) ~= "table" or type(result.Colors) ~= "table" then
-			return
-		end
-
-		for k, color in pairs(result.Colors) do
-			if tbl[k] ~= nil then
-				local v4, v5 = func20(color)
-				if v4 then
-					tbl[k] = v4
-					if v5 then
-						tbl2[k] = v5
-					end
-				end
-			end
-		end
-
-		if type(result.Glass) == "boolean" then
-			tbl6.Glass = result.Glass
-		end
-
-		if type(result.GlassBlur) == "boolean" then
-			tbl6.GlassBlur = result.GlassBlur
-		end
-
-		if tonumber(result.GlassStrength) then
-			tbl6.GlassStrength = tonumber(result.GlassStrength)
-		end
-
-		func4()
-	end
-
-	pcall(func1)
-
-	if v1.Discord then
-		func1 = v1.Discord.Enabled
-		if func1 ~= false then
-			func1 = v1.Discord
-			if func1.Invite then
-				local Invite = v1.Discord.Invite
-				func1 = v1.Discord.RememberJoins ~= false
-				local flag = false
-
-				if func1 then
-					pcall(function()
-						if isfile and isfile("facility_discord_" .. Invite .. ".dat") then
-							flag = true
-						end
-					end)
-				end
-
-				if not flag then
-					pcall(function()
-						local v1 = request or http_request or http and http.request
-
-						if not v1 then
-							return
-						end
-
-						v1(
-							{
-								Url = "http://127.0.0.1:6463/rpc?v=1",
-								Method = "POST",
-								Headers = {
-									["Content-Type"] = "application/json",
-									Origin = "https://discord.com"
-								},
-								Body = game:GetService("HttpService")
-									:JSONEncode(
-										{
-											cmd = "INVITE_BROWSER",
-											args = {code = Invite},
-											nonce = tick()
-										}
-									)
-							}
-						)
-
-						if func1 then
-							pcall(function()
-								if writefile then
-									writefile("facility_discord_" .. Invite .. ".dat", "1")
-								end
-							end)
-						end
-					end)
-				end
-			end
-		end
-	end
-
-	local KeySystem = v1.KeySystem
-	local v6, v7, v8, v9, flag1
-
-	if KeySystem then
-		KeySystem = v1.KeySettings
-
-		if not KeySystem then
-			func1 = {}
-			KeySystem = func1
-		end
-
-		func1 = KeySystem.Title
-		func1 = func1 or "Key System"
-		local v4 = KeySystem.Subtitle or "Enter your key to continue"
-		local v5 = KeySystem.Note or ""
-		v6 = (KeySystem.FileName or "key") .. ".dat"
-		v7 = KeySystem.SaveKey ~= false
-		v8 = KeySystem.GrabKeyFromSite == true
-		v9 = KeySystem.Key or {}
-		flag1 = false
-
-		if v7 then
-			pcall(function()
-				if isfile and isfile(v6) then
-					local v1 = readfile(v6)
-					v1 = v1 and v1:gsub("%s+", "")
-					local v2 = v9
-
-					if v8 then
-						if type(v9) == "table" then
-							local tbl = {}
-
-							for _, v3 in ipairs(v9) do
-								pcall(function()
-									local response = game:HttpGet(v3)
-									if response then
-										for _, v1 in ipairs(string.split(response, "\n")) do
-											table.insert(tbl, v1:gsub("%s+", ""))
-										end
-									end
-								end)
-							end
-
-							if #tbl > 0 then
-								v2 = tbl
-							end
-						end
-					end
-
-					for _, v4 in ipairs(v2) do
-						if v1 == v4:gsub("%s+", "") then
-							flag1 = true
-							break
-						end
-					end
-				end
-			end)
-		end
-
-		if not flag1 then
-			local v10 = func8(
-				"ScreenGui",
-				{
-					Name = func(),
-					ResetOnSpawn = false,
-					IgnoreGuiInset = true,
-					AutoLocalize = false,
-					ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-					DisplayOrder = 2147483642
-				}
-			)
-			func2(v10)
-			local v11 = func8(
-				"Frame",
-				{
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					Size = UDim2.fromOffset(520, 178),
-					Position = UDim2.fromScale(0.5, 0.5),
-					BackgroundColor3 = tbl.Window,
-					BorderSizePixel = 0,
-					Active = true,
-					Parent = v10,
-					ThemeTag = {BackgroundColor3 = "Window"}
-				}
-			)
-			func9(v11, 9)
-			func10(v11, tbl.WindowBorder)
-			local v12 = func8(
-				"Frame",
-				{
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					Size = UDim2.new(1, 35, 1.096, 35),
-					Position = UDim2.fromScale(0.5, 0.5),
-					BackgroundTransparency = 1,
-					Parent = v11
-				}
-			)
-			func8(
-				"ImageLabel",
-				{
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					BackgroundTransparency = 1,
-					ZIndex = 0,
-					Image = "rbxassetid://5587865193",
-					ImageColor3 = Color3.fromRGB(20, 20, 20),
-					Size = UDim2.new(1.6, 0, 1.3, 0),
-					Position = UDim2.fromScale(0.5, 0.5),
-					ImageTransparency = 0.5,
-					Parent = v12
-				}
-			)
-			local v13 = func13(v11, func1, tbl.TextBright, 14, tbl.FontMedium)
-			v13.Position = UDim2.fromOffset(24, 22)
-			v13.Size = UDim2.fromOffset(200, 16)
-			local v14 = func13(v11, v4, tbl.TextDim, 12)
-			v14.Position = UDim2.fromOffset(24, 40)
-			v14.Size = UDim2.fromOffset(200, 13)
-			local v15 = func13(v11, "Get Key", tbl.TextBright, 14, tbl.FontMedium)
-			v15.Position = UDim2.fromOffset(286, 22)
-			v15.Size = UDim2.fromOffset(210, 16)
-
-			local tbl1 = {
-				BackgroundTransparency = 1,
-				Size = UDim2.fromOffset(210, 60),
-				Position = UDim2.fromOffset(286, 42),
-				TextColor3 = tbl.TextDim,
-				RichText = true,
-				Text = v5 ~= "" and v5
-					or "To obtain the key, simply click on <font color=\"rgb(232,161,168)\">Get-Key</font>. This will copy the key link to your clipboard. For any help, don't hesitate to ask on our Discord by clicking on <font color=\"rgb(120,170,230)\">Discord</font>."
-			}
-
-			tbl1.TextXAlignment = Enum.TextXAlignment.Left
-			tbl1.TextYAlignment = Enum.TextYAlignment.Top
-			tbl1.TextWrapped = true
-			tbl1.Font = tbl.Font
-			tbl1.TextSize = 12
-			tbl1.Parent = v11
-			tbl1.ThemeTag = {TextColor3 = "TextDim"}
-			func8("TextLabel", tbl1)
-			func8(
-				"Frame",
-				{
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = UDim2.fromOffset(262, 89),
-					Size = UDim2.new(0, 1, 1, -44),
-					BackgroundColor3 = tbl.BorderSoft,
-					BorderSizePixel = 0,
-					Parent = v11,
-					ThemeTag = {BackgroundColor3 = "BorderSoft"}
-				}
-			)
-			local v16 = func8(
-				"Frame",
-				{
-					Position = UDim2.fromOffset(24, 68),
-					Size = UDim2.fromOffset(214, 32),
-					BackgroundColor3 = tbl.Field,
-					BorderSizePixel = 0,
-					ClipsDescendants = true,
-					Parent = v11,
-					ThemeTag = {BackgroundColor3 = "Field"}
-				}
-			)
-			func9(v16, 6)
-			func10(v16, tbl.Border)
-			local v17 = func8(
-				"TextBox",
-				{
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					BackgroundTransparency = 1,
-					Size = UDim2.new(1, -15, 0, 14),
-					Position = UDim2.new(0.517, 0, 0.5, 0),
-					TextXAlignment = Enum.TextXAlignment.Left,
-					PlaceholderText = "Input script key here...",
-					PlaceholderColor3 = tbl.TextDim,
-					Font = tbl.Font,
-					TextColor3 = tbl.Text,
-					TextSize = tbl.TextSize,
-					Text = "",
-					ClearTextOnFocus = false,
-					Parent = v16,
-					ThemeTag = {PlaceholderColor3 = "TextDim", TextColor3 = "Text"}
-				}
-			)
-			local v18 = func8(
-				"Frame",
-				{
-					Position = UDim2.fromOffset(61, 124),
-					Size = UDim2.fromOffset(140, 30),
-					BackgroundColor3 = tbl.Accent,
-					BorderSizePixel = 0,
-					Parent = v11,
-					ThemeTag = {BackgroundColor3 = "Accent"}
-				}
-			)
-			func9(v18, 6)
-
-			local tbl3 = {
-				Size = UDim2.fromScale(1, 1),
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(0.5, 0.5),
-				BackgroundTransparency = 1,
-				AutoButtonColor = false,
-				Text = "Validate Key",
-				TextColor3 = Color3.fromRGB(40, 32, 34)
-			}
-
-			tbl3.TextSize = tbl.TextSize
-			tbl3.Font = tbl.FontMedium
-			tbl3.Parent = v18
-			local v19 = func8("TextButton", tbl3)
-			local v20 = func13(v11, "", tbl.Danger, 11)
-			v20.Position = UDim2.fromOffset(24, 104)
-			v20.Size = UDim2.fromOffset(214, 14)
-			v20.Visible = false
-
-			if KeySystem.GetKey then
-				local v21 = func8(
-					"Frame",
-					{
-						Position = UDim2.fromOffset(286, 124),
-						Size = UDim2.fromOffset(100, 30),
-						BackgroundColor3 = tbl.Accent,
-						BorderSizePixel = 0,
-						Parent = v11,
-						ThemeTag = {BackgroundColor3 = "Accent"}
-					}
-				)
-				func9(v21, 6)
-				local connection = func8(
-					"TextButton",
-					{
-						Size = UDim2.fromScale(1, 1),
-						BackgroundTransparency = 1,
-						AutoButtonColor = false,
-						Text = "Get-Key",
-						TextColor3 = Color3.fromRGB(40, 32, 34),
-						TextSize = tbl.TextSize,
-						Font = tbl.FontMedium,
-						Parent = v21
-					}
-				).Activated:Connect(function()
-					pcall(function()
-						if setclipboard then
-							setclipboard(KeySystem.GetKey)
-						end
-					end)
-				end)
-				table.insert(tbl6.Connections, connection)
-			end
-
-			if KeySystem.Discord then
-				local v22 = func8(
-					"Frame",
-					{
-						Position = UDim2.fromOffset(396, 124),
-						Size = UDim2.fromOffset(100, 30),
-						BackgroundColor3 = tbl.Field,
-						BorderSizePixel = 0,
-						Parent = v11,
-						ThemeTag = {BackgroundColor3 = "Field"}
-					}
-				)
-				func9(v22, 6)
-				func10(v22, tbl.Border)
-				local connection1 = func8(
-					"TextButton",
-					{
-						Size = UDim2.fromScale(1, 1),
-						BackgroundTransparency = 1,
-						AutoButtonColor = false,
-						Text = "Discord",
-						TextColor3 = tbl.TextBright,
-						TextSize = tbl.TextSize,
-						Font = tbl.FontMedium,
-						Parent = v22,
-						ThemeTag = {TextColor3 = "TextBright"}
-					}
-				).Activated:Connect(function()
-					pcall(function()
-						if setclipboard then
-							setclipboard("https://discord.gg/" .. KeySystem.Discord)
-						end
-					end)
-				end)
-				table.insert(tbl6.Connections, connection1)
-			end
-
-			local flag2 = false
-			local Position
-			local Position1
-			local v53
-			local connection2 = v11.InputBegan:Connect(function(input)
-				if
-					input.UserInputType ~= Enum.UserInputType.MouseButton1
-						and input.UserInputType ~= Enum.UserInputType.Touch
-				then
-					return
-				end
-
-				if flag2 then
-					return
-				end
-
-				flag2 = true
-				v53 = input
-				Position = input.Position
-				Position1 = v11.Position
-				input.Changed:Connect(function()
-					if input.UserInputState == Enum.UserInputState.End then
-						flag2 = false
-						v53 = nil
-					end
-				end)
-			end)
-			table.insert(tbl6.Connections, connection2)
-			local connection3 = UserInputService.InputChanged:Connect(function(input)
-				if not flag2 then
-					return
-				end
-
-				if input ~= v53 and input.UserInputType ~= Enum.UserInputType.MouseMovement then
-					return
-				end
-
-				if
-					input.UserInputType ~= Enum.UserInputType.MouseMovement
-						and input.UserInputType ~= Enum.UserInputType.Touch
-				then
-					return
-				end
-
-				local v1 = input.Position - Position
-				v11.Position = UDim2.new(
-					Position1.X.Scale,
-					Position1.X.Offset + v1.X,
-					Position1.Y.Scale,
-					Position1.Y.Offset + v1.Y
-				)
-			end)
-			table.insert(tbl6.Connections, connection3)
-			local flag3 = false
-
-			local function func3()
-				if flag3 then
-					return
-				end
-
-				local v1 = v17.Text:gsub("%s+", "")
-
-				if v1 == "" then
-					return
-				end
-
-				local v2 = v9
-
-				if v8 then
-					local tbl = {}
-
-					for _, v3 in ipairs(v9) do
-						pcall(function()
-							local response = game:HttpGet(v3)
-							if response then
-								for _, v1 in ipairs(string.split(response, "\n")) do
-									table.insert(tbl, v1:gsub("%s+", ""))
-								end
-							end
-						end)
-					end
-
-					if #tbl > 0 then
-						v2 = tbl
-					end
-				end
-
-				local flag = false
-
-				for _, v4 in ipairs(v2) do
-					local v5 = v4:gsub("%s+", "")
-					if v1 == v5 then
-						flag = true
-						break
-					end
-				end
-
-				if flag then
-					flag3 = true
-
-					if v7 then
-						pcall(function()
-							if writefile then
-								writefile(v6, v1)
-							end
-						end)
-					end
-
-					v10:Destroy()
-				else
-					v20.Text = "invalid key, try again."
-					v20.Visible = true
-				end
-			end
-
-			local connection4 = v19.Activated:Connect(func3)
-			table.insert(tbl6.Connections, connection4)
-			local connection5 = v17.FocusLost:Connect(function(enterPressed)
-				if enterPressed then
-					func3()
-				end
-			end)
-			table.insert(tbl6.Connections, connection5)
-
-			repeat
-				task.wait()
-			until flag3
-
-			v10:Destroy()
-		end
-	end
-
-	KeySystem = func8
-	func1 = "ScreenGui"
-	local tbl4 = {Name = func(), ResetOnSpawn = false}
-	v7 = Enum
-	v6 = v7.ZIndexBehavior
-	tbl4.ZIndexBehavior = v6.Sibling
-	tbl4.AutoLocalize = false
-	tbl4.IgnoreGuiInset = true
-	tbl4.DisplayOrder = 2147483607
-	KeySystem = KeySystem(func1, tbl4)
-	func1 = func2
-	func1(KeySystem)
-	func1 = func8
-	v7 = UDim2
-	v6 = v7.fromOffset
-	v7 = v2
-	v8 = v3
-	v6 = v6(v7, v8)
-	local tbl5 = {Size = v6}
-	v6 = v1.Position
-
-	if not v6 then
-		v7 = UDim2
-		v6 = v7.fromScale
-		v7 = 0.5
-		v8 = 0.5
-		v6 = v6(0.5, 0.5)
-	end
-
-	tbl5.Position = v6
-	v7 = Vector2
-	v6 = v7.new
-	v7 = 0.5
-	v8 = 0.5
-	v6 = v6(0.5, 0.5)
-	tbl5.AnchorPoint = v6
-	v7 = tbl
-	v6 = v7.Window
-	tbl5.BackgroundColor3 = v6
-	v6 = v7.WindowAlpha
-	tbl5.BackgroundTransparency = v6
-	v6 = 0
-	tbl5.BorderSizePixel = 0
-	tbl5.Parent = KeySystem
-	v7 = {}
-	v8 = "Window"
-	v7.BackgroundColor3 = "Window"
-	v6 = v7
-	tbl5.ThemeTag = v6
-	func1 = func1("Frame", tbl5)
-	local v23 = func1
-	v6 = 10
-	func9(v23, 10)
-	local v24 = func1
-	v6 = tbl
-	v6 = v6.WindowBorder
-	func10(v24, v6)
-	v6 = {}
-	v6.Parent = func1
-	local v25 = func8("UIScale", v6)
-	v6 = "Frame"
-	v7 = {}
-	v9 = UDim2
-	v8 = v9.new
-	v9 = 1
-	flag1 = 0
-	v8 = v8(1, 0, 0, 46)
-	v7.Size = v8
-	v9 = tbl
-	v8 = v9.TopBar
-	v7.BackgroundColor3 = v8
-	v8 = 0
-	v7.BorderSizePixel = 0
-	v7.Parent = func1
-	v9 = {}
-	flag1 = "TopBar"
-	v9.BackgroundColor3 = "TopBar"
-	v8 = v9
-	v7.ThemeTag = v8
-	local v26 = func8(v6, v7)
-	v6 = func9
-	v7 = v26
-	v8 = 10
-	v6(v7, 10)
-	v6 = func8
-	v7 = "Frame"
-	v8 = {}
-	flag1 = UDim2
-	v9 = flag1.new
-	flag1 = 1
-	v9 = v9(1, 0, 0, 12)
-	v8.Size = v9
-	flag1 = UDim2
-	v9 = flag1.new
-	flag1 = 0
-	v9 = v9(0, 0, 1, -12)
-	v8.Position = v9
-	flag1 = tbl
-	v9 = flag1.TopBar
-	v8.BackgroundColor3 = v9
-	v9 = 0
-	v8.BorderSizePixel = 0
-	v8.Parent = v26
-	flag1 = {}
-	flag1.BackgroundColor3 = "TopBar"
-	v9 = flag1
-	v8.ThemeTag = v9
-	v6(v7, v8)
-	v7 = "Frame"
-	v8 = {}
-	flag1 = UDim2
-	v9 = flag1.new
-	flag1 = 0
-	v9 = v9(0, 0, 1, 0)
-	v8.Size = v9
-	flag1 = UDim2
-	v9 = flag1.fromOffset
-	flag1 = 16
-	v9 = v9(16, 0)
-	v8.Position = v9
-	flag1 = Enum.AutomaticSize
-	v9 = flag1.X
-	v8.AutomaticSize = v9
-	v9 = 1
-	v8.BackgroundTransparency = 1
-	v8.Parent = v26
-	v6 = v6(v7, v8)
-	v7 = func12
-	v8 = v6
-	v9 = 0
-	flag1 = Enum.FillDirection
-	flag1 = flag1.Horizontal
-	v7 = v7(v8, 0, flag1)
-	flag1 = Enum
-	v9 = flag1.VerticalAlignment
-	v8 = v9.Center
-	v7.VerticalAlignment = v8
-	v8 = func13
-	v9 = v6
-	flag1 = v1.Title
-	flag1 = flag1 or "facility"
-	v8 = v8(v9, flag1, tbl.TextBright, 14, tbl.FontMedium)
-	flag1 = UDim2
-	v9 = flag1.new
-	flag1 = 0
-	v9 = v9(0, 0, 1, 0)
-	v8.Size = v9
-	flag1 = Enum.AutomaticSize
-	v9 = flag1.X
-	v8.AutomaticSize = v9
-	v9 = func13
-	flag1 = v6
-	v9 = v9(flag1, v1.Suffix or ".app", tbl.Accent, 14, tbl.FontMedium)
-	flag1 = UDim2.new
-	flag1 = flag1(0, 0, 1, 0)
-	v9.Size = flag1
-	flag1 = Enum.AutomaticSize.X
-	v9.AutomaticSize = flag1
-	flag1 = 2
-	v9.LayoutOrder = 2
-	flag1 = func8
-
-	local tbl7 = {
+	local titleDivider = New("Frame", {
 		Size = UDim2.fromOffset(1, 14),
 		AnchorPoint = Vector2.new(0, 0.5),
-		BackgroundColor3 = tbl.Border,
+		BackgroundColor3 = Theme.Border,
 		BorderSizePixel = 0,
-		Parent = v26,
-		ThemeTag = {BackgroundColor3 = "Border"}
-	}
+		Parent = topBar,
+	})
 
-	flag1 = flag1("Frame", tbl7)
+	local tabStyle = (opts.TabStyle == "side" or opts.CategoryMod == 2) and "side" or "top"
+	local tabWidth = opts.TabWidth or 140
+	local footerHeight = opts.Footer == false and 0 or 40
 
-	if v1.SectionTitleStyle == "border" or v1.SectionTitle == "border" then
-		tbl6.SectionTitleStyle = "border"
-	elseif v1.SectionTitleStyle == "inline" or v1.SectionTitle == "inline" then
-		tbl6.SectionTitleStyle = "inline"
-	end
+	local tabBar
+	local layoutTabs
 
-	local v27 = (v1.TabStyle == "side" or v1.CategoryMod == 2) and "side" or "top"
-	local v28 = v1.TabWidth or 140
-	local v29 = v1.Footer == false and 0 or 40
-	local v30, func5
+	if tabStyle == "side" then
+		titleDivider.Visible = false
 
-	if v27 == "side" then
-		flag1.Visible = false
-
-		local tbl8 = {
-			Size = UDim2.new(0, v28, 1, -(47 + v29 + 22)),
+		tabBar = New("ScrollingFrame", {
+			Size = UDim2.new(0, tabWidth, 1, -(47 + footerHeight + 22)),
 			Position = UDim2.fromOffset(14, 58),
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			ClipsDescendants = true,
-			CanvasSize = UDim2.new()
-		}
+			CanvasSize = UDim2.new(),
+			AutomaticCanvasSize = Enum.AutomaticSize.Y,
+			ScrollingDirection = Enum.ScrollingDirection.Y,
+			ScrollBarThickness = 0,
+			ElasticBehavior = Enum.ElasticBehavior.Never,
+			Parent = main,
+		})
+		List(tabBar, 4)
 
-		tbl8.AutomaticCanvasSize = Enum.AutomaticSize.Y
-		tbl8.ScrollingDirection = Enum.ScrollingDirection.Y
-		tbl8.ScrollBarThickness = 0
-		tbl8.ElasticBehavior = Enum.ElasticBehavior.Never
-		tbl8.Parent = func1
-		v30 = func8("ScrollingFrame", tbl8)
-		func12(v30, 4)
-
-		function func5() end
+		layoutTabs = function() end
 	else
-		local tbl9 = {
+		tabBar = New("ScrollingFrame", {
 			Size = UDim2.new(1, -180, 1, 0),
 			Position = UDim2.fromOffset(0, 0),
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			ClipsDescendants = true,
-			CanvasSize = UDim2.new()
-		}
+			CanvasSize = UDim2.new(),
+			AutomaticCanvasSize = Enum.AutomaticSize.X,
+			ScrollingDirection = Enum.ScrollingDirection.X,
+			ScrollBarThickness = 0,
+			ElasticBehavior = Enum.ElasticBehavior.Never,
+			Parent = topBar,
+		})
+		local tabList = List(tabBar, 18, Enum.FillDirection.Horizontal)
+		tabList.VerticalAlignment = Enum.VerticalAlignment.Center
 
-		tbl9.AutomaticCanvasSize = Enum.AutomaticSize.X
-		tbl9.ScrollingDirection = Enum.ScrollingDirection.X
-		tbl9.ScrollBarThickness = 0
-		tbl9.ElasticBehavior = Enum.ElasticBehavior.Never
-		tbl9.Parent = v26
-		v30 = func8("ScrollingFrame", tbl9)
-		func12(v30, 18, Enum.FillDirection.Horizontal).VerticalAlignment =
-			Enum.VerticalAlignment.Center
-
-		function func5()
-			local v1 = math.max(v25.Scale, 0.05)
-			local v2 = v6.AbsoluteSize.X / v1
-			flag1.Position = UDim2.new(0, 16 + v2 + 12, 0.5, 0)
-			local v3 = 16 + v2 + 25
-			local v4 = v30
-			v4.Position = UDim2.fromOffset(v3, 0)
-			v4.Size = UDim2.new(1, -(v3 + 14), 1, 0)
+		layoutTabs = function()
+			local s = math.max(scale.Scale, 0.05)
+			local width = title.AbsoluteSize.X / s
+			titleDivider.Position = UDim2.new(0, 16 + width + 12, 0.5, 0)
+			local x = 16 + width + 25
+			tabBar.Position = UDim2.fromOffset(x, 0)
+			tabBar.Size = UDim2.new(1, -(x + 14), 1, 0)
 		end
 	end
+	Track(title:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutTabs))
+	Track(main:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutTabs))
+	layoutTabs()
 
-	local connection6 = v6:GetPropertyChangedSignal("AbsoluteSize"):Connect(func5)
-	table.insert(tbl6.Connections, connection6)
-	local connection7 = func1:GetPropertyChangedSignal("AbsoluteSize"):Connect(func5)
-	table.insert(tbl6.Connections, connection7)
-	func5()
-	func8(
-		"Frame",
-		{
+	New("Frame", {
+		Size = UDim2.new(1, 0, 0, 1),
+		Position = UDim2.new(0, 0, 0, 46),
+		BackgroundColor3 = Theme.BorderSoft,
+		BorderSizePixel = 0,
+		Parent = main,
+	})
+
+	local shellLeft = tabStyle == "side" and (14 + tabWidth + 10) or 14
+	local shell = New("Frame", {
+		Size = UDim2.new(1, -(14 + shellLeft), 1, -(47 + footerHeight + 22)),
+		Position = UDim2.fromOffset(shellLeft, 58),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Parent = main,
+	})
+	Corner(shell, 8)
+	Stroke(shell, Theme.SectionBorder)
+
+	local body = New("Frame", {
+		Size = UDim2.new(1, -24, 1, -24),
+		Position = UDim2.fromOffset(12, 12),
+		BackgroundTransparency = 1,
+		ClipsDescendants = true,
+		Parent = shell,
+	})
+
+	local footer, footerLine, footerLeft
+	if footerHeight > 0 then
+		footerLine = New("Frame", {
 			Size = UDim2.new(1, 0, 0, 1),
-			Position = UDim2.new(0, 0, 0, 46),
-			BackgroundColor3 = tbl.BorderSoft,
+			Position = UDim2.new(0, 0, 1, -footerHeight),
+			BackgroundColor3 = Theme.BorderSoft,
 			BorderSizePixel = 0,
-			Parent = func1,
-			ThemeTag = {BackgroundColor3 = "BorderSoft"}
-		}
-	)
-	local v31 = v27 == "side" and 14 + v28 + 10 or 14
-	local v32 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, -(14 + v31), 1, -(47 + v29 + 22)),
-			Position = UDim2.fromOffset(v31, 58),
+			Parent = main,
+		})
+		footer = New("Frame", {
+			Size = UDim2.new(1, -46, 0, footerHeight - 1),
+			Position = UDim2.new(0, 16, 1, -(footerHeight - 1)),
 			BackgroundTransparency = 1,
-			BorderSizePixel = 0,
-			Parent = func1
-		}
-	)
-	func9(v32, 8)
-	func10(v32, tbl.SectionBorder)
-	local v33 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, -24, 1, -24),
-			Position = UDim2.fromOffset(12, 12),
-			BackgroundTransparency = 1,
-			ClipsDescendants = true,
-			Parent = v32
-		}
-	)
-	local v34
-	local v36
+			Parent = main,
+		})
+		local fList = List(footer, 16, Enum.FillDirection.Horizontal)
+		fList.HorizontalAlignment = Enum.HorizontalAlignment.Right
+		fList.VerticalAlignment = Enum.VerticalAlignment.Center
 
-	if v29 > 0 then
-		func8(
-			"Frame",
-			{
-				Size = UDim2.new(1, 0, 0, 1),
-				Position = UDim2.new(0, 0, 1, -v29),
-				BackgroundColor3 = tbl.BorderSoft,
-				BorderSizePixel = 0,
-				Parent = func1,
-				ThemeTag = {BackgroundColor3 = "BorderSoft"}
-			}
-		)
-		v34 = func8(
-			"Frame",
-			{
-				Size = UDim2.new(1, -46, 0, v29 - 1),
-				Position = UDim2.new(0, 16, 1, -(v29 - 1)),
-				BackgroundTransparency = 1,
-				Parent = func1
-			}
-		)
-		local v35 = func12(v34, 16, Enum.FillDirection.Horizontal)
-		v35.HorizontalAlignment = Enum.HorizontalAlignment.Right
-		v35.VerticalAlignment = Enum.VerticalAlignment.Center
-		v36 = func8(
-			"Frame",
-			{
-				Size = UDim2.new(0, 0, 0, v29 - 1),
-				AutomaticSize = Enum.AutomaticSize.X,
-				Position = UDim2.new(0, 16, 1, -(v29 - 1)),
-				BackgroundTransparency = 1,
-				Parent = func1
-			}
-		)
-		func12(v36, 10, Enum.FillDirection.Horizontal).VerticalAlignment =
-			Enum.VerticalAlignment.Center
+		footerLeft = New("Frame", {
+			Size = UDim2.new(0, 0, 0, footerHeight - 1),
+			AutomaticSize = Enum.AutomaticSize.X,
+			Position = UDim2.new(0, 16, 1, -(footerHeight - 1)),
+			BackgroundTransparency = 1,
+			Parent = main,
+		})
+		local lList = List(footerLeft, 10, Enum.FillDirection.Horizontal)
+		lList.VerticalAlignment = Enum.VerticalAlignment.Center
 	end
 
-	local v37 = func8(
-		"Frame",
-		{Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 300, Parent = func1}
-	)
-	local v38 = func8(
-		"TextButton",
-		{
-			Size = UDim2.fromScale(1, 1),
-			BackgroundTransparency = 1,
-			AutoButtonColor = false,
-			Text = "",
-			Visible = false,
-			ZIndex = 110,
-			Parent = v37
-		}
-	)
-	local v39 = setmetatable(
-		{
-			Gui = KeySystem,
-			Main = func1,
-			TopBar = v26,
-			TabBar = v30,
-			Body = v33,
-			Footer = v34,
-			FooterLeft = v36,
-			Overlay = v37,
-			Blocker = v38,
-			Scale = v25,
-			TabStyle = v27,
-			TabWidth = v28,
-			BaseScale = 1,
-			FloatStack = {},
-			UserScale = 1,
-			Opacity = 1 - tbl.WindowAlpha,
-			Width = v2,
-			Height = v3,
-			MinWidth = v1.MinWidth or 460,
-			MinHeight = v1.MinHeight or 320,
-			Tabs = {},
-			Visible = true,
-			SearchIndex = {},
-			TabDividers = {},
-			Shell = v32
-		},
-		tbl13
-	)
-	local connection8 = v38.Activated:Connect(function()
-		v39:CloseFloating()
-	end)
-	table.insert(tbl6.Connections, connection8)
+	local overlay = New("Frame", {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		ZIndex = 300,
+		Parent = main,
+	})
+	local blocker = New("TextButton", {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		AutoButtonColor = false,
+		Text = "",
+		Visible = false,
+		ZIndex = 110,
+		Parent = overlay,
+	})
 
-	local function Refit()
-		local AbsoluteSize = KeySystem.AbsoluteSize
+	local window = setmetatable({
+		Gui = gui,
+		Main = main,
+		TopBar = topBar,
+		TabBar = tabBar,
+		Body = body,
+		Footer = footer,
+		FooterLeft = footerLeft,
+		Overlay = overlay,
+		Blocker = blocker,
+		Scale = scale,
+		TabStyle = tabStyle,
+		TabWidth = tabWidth,
+		BaseScale = 1,
+		FloatStack = {},
+		UserScale = 1,
+		Opacity = 1 - Theme.WindowAlpha,
+		Width = width,
+		Height = height,
+		MinWidth = opts.MinWidth or 460,
+		MinHeight = opts.MinHeight or 320,
+		Tabs = {},
+		Visible = true,
+	}, Window)
 
-		if AbsoluteSize.X <= 0 then
-			return
-		end
+	Track(blocker.Activated:Connect(function()
+		window:CloseFloating()
+	end))
 
-		local clamp = math.clamp
-		local min = math.min
-		local v1 = (AbsoluteSize.X - 24) / v39.Width
-		local v2 = AbsoluteSize.Y - 24
-		local v3 = clamp(min(v1, v2 / v39.Height), 0.55, 1) * (v39.UserScale or 1)
-		v39.BaseScale = v3
-
-		if v39.Visible then
-			v25.Scale = v3
-		end
+	local function fit()
+		local vp = gui.AbsoluteSize
+		if vp.X <= 0 then return end
+		local s = math.clamp(math.min((vp.X - 24) / window.Width, (vp.Y - 24) / window.Height), 0.55, 1)
+			* (window.UserScale or 1)
+		window.BaseScale = s
+		if window.Visible then scale.Scale = s end
 	end
+	window.Refit = fit
+	Track(gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit))
+	fit()
 
-	v39.Refit = Refit
-	local connection9 = KeySystem:GetPropertyChangedSignal("AbsoluteSize"):Connect(Refit)
-	table.insert(tbl6.Connections, connection9)
-	Refit()
-	local flag4 = false
-	local Position2
-	local Position3
-	local v54
-	local connection10 = v26.InputBegan:Connect(function(input)
-		if
-			input.UserInputType ~= Enum.UserInputType.MouseButton1
-				and input.UserInputType ~= Enum.UserInputType.Touch
-		then
-			return
-		end
-
-		if flag4 then
-			return
-		end
-
-		flag4 = true
-		v54 = input
-		Position2 = input.Position
-		Position3 = func1.Position
-		v39:CloseFloating()
-		input.Changed:Connect(function()
-			if input.UserInputState == Enum.UserInputState.End then
-				flag4 = false
-				v54 = nil
+	local dragging, dragStart, startPos, moveConn, endConn
+	Track(topBar.InputBegan:Connect(function(input)
+		if input.UserInputType ~= Enum.UserInputType.MouseButton1
+			and input.UserInputType ~= Enum.UserInputType.Touch then return end
+		dragging = true
+		dragStart = input.Position
+		startPos = main.Position
+		window:CloseFloating()
+		moveConn = UserInputService.InputChanged:Connect(function(move)
+			if not dragging then return end
+			if move.UserInputType == Enum.UserInputType.MouseMovement
+				or move.UserInputType == Enum.UserInputType.Touch then
+				local delta = move.Position - dragStart
+				main.Position = UDim2.new(
+					startPos.X.Scale, startPos.X.Offset + delta.X,
+					startPos.Y.Scale, startPos.Y.Offset + delta.Y)
 			end
 		end)
-	end)
-	table.insert(tbl6.Connections, connection10)
-	local connection11 = UserInputService.InputChanged:Connect(function(input)
-		if not flag4 then
-			return
-		end
+		endConn = UserInputService.InputEnded:Connect(function(ended)
+			if ended.UserInputType == input.UserInputType then
+				dragging = false
+				if moveConn then moveConn:Disconnect() moveConn = nil end
+				if endConn then endConn:Disconnect() endConn = nil end
+			end
+		end)
+	end))
 
-		if input ~= v54 and input.UserInputType ~= Enum.UserInputType.MouseMovement then
-			return
-		end
-
-		if
-			input.UserInputType ~= Enum.UserInputType.MouseMovement
-				and input.UserInputType ~= Enum.UserInputType.Touch
-		then
-			return
-		end
-
-		local v1 = input.Position - Position2
-		func1.Position = UDim2.new(
-			Position3.X.Scale,
-			Position3.X.Offset + v1.X,
-			Position3.Y.Scale,
-			Position3.Y.Offset + v1.Y
-		)
-	end)
-	table.insert(tbl6.Connections, connection11)
-	local v40 = func8(
-		"TextButton",
-		{
-			Size = UDim2.fromOffset(16, 16),
-			AnchorPoint = Vector2.new(1, 1),
-			Position = UDim2.new(1, -4, 1, -4),
-			BackgroundTransparency = 1,
-			AutoButtonColor = false,
-			Text = "",
-			ClipsDescendants = true,
+	local grip = New("TextButton", {
+		Size = UDim2.fromOffset(16, 16),
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -4, 1, -4),
+		BackgroundTransparency = 1,
+		AutoButtonColor = false,
+		Text = "",
+		ClipsDescendants = true,
+		ZIndex = 130,
+		Parent = main,
+	})
+	local gripBars = {}
+	for i, d in ipairs({ 3, 7, 11 }) do
+		local bar = New("Frame", {
+			Size = UDim2.fromOffset(d * 2, 2),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(16 - d, 16 - d),
+			Rotation = -45,
+			BackgroundColor3 = Theme.Border,
+			BorderSizePixel = 0,
 			ZIndex = 130,
-			Parent = func1
-		}
-	)
-	local tbl10 = {}
-
-	for i, v41 in ipairs({3, 7, 11}) do
-		local v42 = func8(
-			"Frame",
-			{
-				Size = UDim2.fromOffset(v41 * 2, 2),
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromOffset(16 - v41, 16 - v41),
-				Rotation = -45,
-				BackgroundColor3 = tbl.Border,
-				BorderSizePixel = 0,
-				ZIndex = 130,
-				Parent = v40,
-				ThemeTag = {BackgroundColor3 = "Border"}
-			}
-		)
-		func8("UICorner", {CornerRadius = UDim.new(0, 1), Parent = v42})
-		func8("UICorner", {CornerRadius = UDim.new(0, 1), Parent = v42})
-		tbl10[i] = v42
+			Parent = grip,
+		})
+		Corner(bar, 1)
+		gripBars[i] = bar
 	end
+	Track(grip.MouseEnter:Connect(function()
+		for _, bar in ipairs(gripBars) do Tween(bar, { BackgroundColor3 = Theme.Accent }, EASE_FAST) end
+	end))
+	Track(grip.MouseLeave:Connect(function()
+		if window.Resizing then return end
+		for _, bar in ipairs(gripBars) do Tween(bar, { BackgroundColor3 = Theme.Border }, EASE_FAST) end
+	end))
 
-	local connection12 = v40.MouseEnter:Connect(function()
-		for _, v1 in ipairs(tbl10) do
-			TweenService:Create(v1, tweenInfo1 or tweenInfo, {BackgroundColor3 = tbl.Accent}):Play()
-		end
-	end)
-	table.insert(tbl6.Connections, connection12)
-	local connection13 = v40.MouseLeave:Connect(function()
-		if v39.Resizing then
-			return
-		end
-		for _, v1 in ipairs(tbl10) do
-			TweenService:Create(v1, tweenInfo1 or tweenInfo, {BackgroundColor3 = tbl.Border}):Play()
-		end
-	end)
-	table.insert(tbl6.Connections, connection13)
-	local connection23
-	local connection24
-	local connection14 = v40.InputBegan:Connect(function(input)
-		if
-			input.UserInputType ~= Enum.UserInputType.MouseButton1
-				and input.UserInputType ~= Enum.UserInputType.Touch
-		then
-			return
-		end
-
-		v39.Resizing = true
-		v39:CloseFloating()
-		local Position = input.Position
-		local Width = v39.Width
-		local Height = v39.Height
-		local Position1 = func1.Position
-		connection23 = UserInputService.InputChanged:Connect(function(input)
-			if not v39.Resizing then
-				return
-			end
-
-			if
-				input.UserInputType ~= Enum.UserInputType.MouseMovement
-					and input.UserInputType ~= Enum.UserInputType.Touch
-			then
-				return
-			end
-
-			local v1 = math.max(v25.Scale, 0.05)
-			local AbsoluteSize = KeySystem.AbsoluteSize
-			local v2 = input.Position - Position
-			local v3 = math.clamp(
-				Width + v2.X / v1,
-				v39.MinWidth,
-				math.max(v39.MinWidth, AbsoluteSize.X - 24)
-			)
-			local v4 = math.clamp(
-				Height + v2.Y / v1,
-				v39.MinHeight,
-				math.max(v39.MinHeight, AbsoluteSize.Y - 24)
-			)
-			v39:SetSize(v3, v4)
-			func1.Position = UDim2.new(
-				Position1.X.Scale,
-				Position1.X.Offset + (v3 - Width) * 0.5,
-				Position1.Y.Scale,
-				Position1.Y.Offset + (v4 - Height) * 0.5
-			)
+	local resizeMove, resizeEnd
+	Track(grip.InputBegan:Connect(function(input)
+		if input.UserInputType ~= Enum.UserInputType.MouseButton1
+			and input.UserInputType ~= Enum.UserInputType.Touch then return end
+		window.Resizing = true
+		window:CloseFloating()
+		local origin = input.Position
+		local startW, startH = window.Width, window.Height
+		local startPos = main.Position
+		resizeMove = UserInputService.InputChanged:Connect(function(move)
+			if not window.Resizing then return end
+			if move.UserInputType ~= Enum.UserInputType.MouseMovement
+				and move.UserInputType ~= Enum.UserInputType.Touch then return end
+			local s = math.max(scale.Scale, 0.05)
+			local vp = gui.AbsoluteSize
+			local delta = move.Position - origin
+			local w = math.clamp(startW + delta.X / s, window.MinWidth, math.max(window.MinWidth, vp.X - 24))
+			local h = math.clamp(startH + delta.Y / s, window.MinHeight, math.max(window.MinHeight, vp.Y - 24))
+			window:SetSize(w, h)
+			main.Position = UDim2.new(
+				startPos.X.Scale, startPos.X.Offset + (w - startW) * 0.5,
+				startPos.Y.Scale, startPos.Y.Offset + (h - startH) * 0.5)
 		end)
-		connection24 = UserInputService.InputEnded:Connect(function(input1)
-			if input1.UserInputType ~= input.UserInputType then
-				return
-			end
-
-			v39.Resizing = false
-
-			for _, v1 in ipairs(tbl10) do
-				TweenService:Create(v1, tweenInfo1 or tweenInfo, {BackgroundColor3 = tbl.Border})
-					:Play()
-			end
-
-			if connection23 then
-				connection23:Disconnect()
-				connection23 = nil
-			end
-
-			if connection24 then
-				connection24:Disconnect()
-				connection24 = nil
-			end
+		resizeEnd = UserInputService.InputEnded:Connect(function(ended)
+			if ended.UserInputType ~= input.UserInputType then return end
+			window.Resizing = false
+			for _, bar in ipairs(gripBars) do Tween(bar, { BackgroundColor3 = Theme.Border }, EASE_FAST) end
+			if resizeMove then resizeMove:Disconnect() resizeMove = nil end
+			if resizeEnd then resizeEnd:Disconnect() resizeEnd = nil end
 		end)
-	end)
-	table.insert(tbl6.Connections, connection14)
+	end))
 
-	if v1.Cursor then
-		tbl6:SetCursor(true, type(v1.Cursor) == "table" and v1.Cursor or nil)
+	if opts.Cursor then
+		Library:SetCursor(true, type(opts.Cursor) == "table" and opts.Cursor or nil)
 	end
 
-	if v1.MobileButton == true or v1.MobileButton ~= false and UserInputService.TouchEnabled then
-		tbl6:CreateMobileButton(v1.MobileButtonOptions)
+	if opts.MobileButton == true or (opts.MobileButton ~= false and UserInputService.TouchEnabled) then
+		Library:CreateMobileButton(opts.MobileButtonOptions)
 	end
 
-	if v27 == "side" then
-		v39.CollapsedWidth = v1.CollapsedWidth or 44
-		local v43 = -(47 + v29 + 22)
-
-		function v39.SetSidebarWidth(arg1, arg2)
-			local v1 = arg2 and tweenInfo or TweenInfo.new(0)
-			local v2 = 14 + arg1 + 10
-			func14(v30, {Size = UDim2.new(0, arg1, 1, v43)}, v1)
-			local tbl = {
-				Position = UDim2.fromOffset(v2, 58),
-				Size = UDim2.new(1, -(14 + v2), 1, v43)
-			}
-			TweenService:Create(v32, v1 or tweenInfo, tbl):Play()
-		end
-
-		if v1.Collapsible ~= false then
-			v6.Position = UDim2.fromOffset(44, 0)
-			local v44 = func8(
-				"TextButton",
-				{
-					Size = UDim2.fromOffset(22, 22),
-					AnchorPoint = Vector2.new(0, 0.5),
-					Position = UDim2.new(0, 14, 0.5, 0),
-					BackgroundColor3 = tbl.Field,
-					BackgroundTransparency = 1,
-					AutoButtonColor = false,
-					Text = "",
-					Parent = v26,
-					ThemeTag = {BackgroundColor3 = "Field"}
-				}
-			)
-			func9(v44, 5)
-			local tbl11 = {}
-
-			for i1 = 1, 3 do
-				local v45 = func8(
-					"Frame",
-					{
-						Size = UDim2.fromOffset(i1 == 2 and 10 or 14, 2),
-						AnchorPoint = Vector2.new(0, 0.5),
-						Position = UDim2.new(0, 4, 0.5, (i1 - 2) * 5),
-						BackgroundColor3 = tbl.TextDim,
-						BorderSizePixel = 0,
-						Parent = v44,
-						ThemeTag = {BackgroundColor3 = "TextDim"}
-					}
-				)
-				func8("UICorner", {CornerRadius = UDim.new(0, 1), Parent = v45})
-				func8("UICorner", {CornerRadius = UDim.new(0, 1), Parent = v45})
-				tbl11[i1] = v45
-			end
-
-			local connection15 = v44.MouseEnter:Connect(function()
-				TweenService:Create(v44, tweenInfo1 or tweenInfo, {BackgroundTransparency = 0.4})
-					:Play()
-				for _, v1 in ipairs(tbl11) do
-					TweenService:Create(
-						v1,
-						tweenInfo1 or tweenInfo,
-						{BackgroundColor3 = tbl.Accent}
-					)
-						:Play()
-				end
-			end)
-			table.insert(tbl6.Connections, connection15)
-			local connection16 = v44.MouseLeave:Connect(function()
-				TweenService:Create(v44, tweenInfo1 or tweenInfo, {BackgroundTransparency = 1})
-					:Play()
-				for _, v1 in ipairs(tbl11) do
-					TweenService:Create(
-						v1,
-						tweenInfo1 or tweenInfo,
-						{BackgroundColor3 = tbl.TextDim}
-					)
-						:Play()
-				end
-			end)
-			table.insert(tbl6.Connections, connection16)
-			local connection17 = v44.Activated:Connect(function()
-				v39:ToggleCollapsed()
-			end)
-			table.insert(tbl6.Connections, connection17)
-
-			v39.CollapseButton = {
-				Instance = v44,
-				Rotate = function(arg1)
-					func14(tbl11[2], {Size = UDim2.fromOffset(arg1 and 14 or 10, 2)}, tweenInfo1)
-				end,
-			}
-		end
-
-		if v1.Search ~= false then
-			local v46 = func8(
-				"Frame",
-				{
-					Size = UDim2.fromOffset(v1.SearchWidth or 180, 26),
-					AnchorPoint = Vector2.new(1, 0.5),
-					Position = UDim2.new(1, -14, 0.5, 0),
-					BackgroundColor3 = tbl.Field,
-					BorderSizePixel = 0,
-					ClipsDescendants = true,
-					Parent = v26,
-					ThemeTag = {BackgroundColor3 = "Field"}
-				}
-			)
-			func9(v46, 5)
-			local v47 = func10(v46, tbl.Border)
-			local v48 = func26(v46, "search", tbl.TextDim, 13)
-
-			if v48 then
-				v48.AnchorPoint = Vector2.new(0, 0.5)
-				v48.Position = UDim2.new(0, 8, 0.5, 0)
-				tbl6:Tag(v48, {ImageColor3 = "TextDim"})
-			end
-
-			local v49 = v48 and 27 or 9
-			local v50 = func8(
-				"TextBox",
-				{
-					Size = UDim2.new(1, -(v49 + 24), 1, 0),
-					Position = UDim2.fromOffset(v49, 0),
-					BackgroundTransparency = 1,
-					Text = "",
-					PlaceholderText = v1.SearchPlaceholder or "search...",
-					PlaceholderColor3 = tbl.TextDim,
-					TextColor3 = tbl.TextBright,
-					TextSize = 12,
-					Font = tbl.Font,
-					TextXAlignment = Enum.TextXAlignment.Left,
-					ClearTextOnFocus = false,
-					ClipsDescendants = true,
-					Parent = v46,
-					ThemeTag = {PlaceholderColor3 = "TextDim", TextColor3 = "TextBright"}
-				}
-			)
-			local v51 = func8(
-				"TextButton",
-				{
-					Size = UDim2.fromOffset(18, 18),
-					AnchorPoint = Vector2.new(1, 0.5),
-					Position = UDim2.new(1, -4, 0.5, 0),
-					BackgroundTransparency = 1,
-					AutoButtonColor = false,
-					Text = "×",
-					TextColor3 = tbl.TextDim,
-					TextSize = 15,
-					Font = tbl.FontMedium,
-					Visible = false,
-					Parent = v46,
-					ThemeTag = {TextColor3 = "TextDim"}
-				}
-			)
-			local v52 = func8(
-				"ScrollingFrame",
-				{
-					Size = UDim2.fromScale(1, 1),
-					BackgroundColor3 = tbl.PopupBg,
-					BorderSizePixel = 0,
-					Visible = false,
-					ZIndex = 60,
-					CanvasSize = UDim2.new(),
-					AutomaticCanvasSize = Enum.AutomaticSize.Y,
-					ScrollBarThickness = 3,
-					ScrollBarImageColor3 = tbl.AccentDim,
-					Parent = v32,
-					ThemeTag = {BackgroundColor3 = "PopupBg", ScrollBarImageColor3 = "AccentDim"}
-				}
-			)
-			func9(v52, 8)
-			func12(v52, 6)
-			func11(v52, 12, 12, 12, 12)
-			local tbl12 = {}
-			local num = 0
-
-			local function func6(arg1)
-				return
-					(string.gsub(
-						string.gsub(string.gsub(arg1, "&", "&amp;"), "<", "&lt;"),
-						">",
-						"&gt;"
-					))
-			end
-
-			local function func7(arg1, arg2)
-				local v1 = string.lower(arg1)
-				local tbl1 = {}
-				local num = 1
-				local v2 = "#" .. tbl.Accent:ToHex()
-
-				while true do
-					local v3, v4 = string.find(v1, arg2, num, true)
-
-					if not v3 then
-						break
-					end
-
-					local insert = table.insert
-					local v5 = string.sub(arg1, num, v3 - 1)
-					insert(
-						tbl1,
-						(string.gsub(
-							string.gsub(string.gsub(v5, "&", "&amp;"), "<", "&lt;"),
-							">",
-							"&gt;"
-						))
-					)
-					local insert1 = table.insert
-					local v6 = string.sub(arg1, v3, v4)
-					insert1(
-						tbl1,
-						'<font color="'
-							.. v2
-								.. '"><b>'
-									.. string.gsub(
-										string.gsub(string.gsub(v6, "&", "&amp;"), "<", "&lt;"),
-										">",
-										"&gt;"
-									)
-										.. "</b></font>"
-					)
-					num = v4 + 1
-				end
-
-				table.insert(tbl1, (func6(string.sub(arg1, num))))
-				return table.concat(tbl1)
-			end
-
-			local function func15(arg1)
-				local v1 = func8(
-					"Frame",
-					{
-						Size = UDim2.fromScale(1, 1),
-						BackgroundColor3 = tbl.Accent,
-						BackgroundTransparency = 0.7,
-						BorderSizePixel = 0,
-						ZIndex = 20,
-						Parent = arg1
-					}
-				)
-				func9(v1, 5)
-				func14(v1, {BackgroundTransparency = 1}, TweenInfo.new(0.9, Enum.EasingStyle.Quad))
-				task.delay(
-					0.95,
-					function()
-						pcall(function()
-							v1:Destroy()
-						end)
-					end
-				)
-			end
-
-			local function func16(arg1)
-				local Tab = arg1.Tab
-				v50:ReleaseFocus()
-				v50.Text = ""
-
-				if not Tab then
-					return
-				end
-
-				v39:SetTab(Tab)
-				task.delay(
-					0.1,
-					function()
-						local Instance1 = arg1.Instance
-
-						if not Instance1.Parent then
-							return
-						end
-
-						local v1 = Tab.PageFor and Tab:PageFor(Instance1) or Tab.Page
-
-						if not (v1 and v1:IsA("ScrollingFrame")) then
-							return
-						end
-
-						local v2 = math.max(v25.Scale, 0.05)
-						local v3 =
-							(Instance1.AbsolutePosition.Y - v1.AbsolutePosition.Y) / v2
-								+ v1.CanvasPosition.Y
-								- 24
-						v1.CanvasPosition = Vector2.new(0, math.max(0, v3))
-						func15(Instance1)
-					end
-				)
-			end
-
-			local function func17(arg1)
-				num = arg1
-				for i, v1 in ipairs(tbl12) do
-					local v2 = i == arg1
-					TweenService:Create(
-						v1.Button,
-						tweenInfo1 or tweenInfo,
-						{BackgroundColor3 = v2 and tbl.FieldHover or tbl.Field}
-					)
-						:Play()
-					TweenService:Create(
-						v1.Bar,
-						tweenInfo1 or tweenInfo,
-						{BackgroundTransparency = v2 and 0 or 0.6}
-					)
-						:Play()
-				end
-			end
-
-			local connection18 = v50:GetPropertyChangedSignal("Text")
-				:Connect(function()
-					for _, child in ipairs(v52:GetChildren()) do
-						if child:IsA("GuiObject") then
-							child:Destroy()
-						end
-					end
-
-					tbl12 = {}
-					num = 0
-					local v1 = v50.Text or ""
-					local v2 = string.lower(string.match(v1, "^%s*(.-)%s*$"))
-					v51.Visible = v1 ~= ""
-					v52.Visible = v2 ~= ""
-
-					if v2 == "" then
-						return
-					end
-
-					v39:CloseFloating()
-					local num1 = 0
-
-					for _, v3 in ipairs(v39.SearchIndex) do
-						local Instance1 = v3.Instance
-						if Instance1.Parent then
-							local find = string.find
-							Instance1 = string.lower(v3.Title)
-
-							if find(Instance1, v2, 1, true) then
-								Instance1 = v3.Instance
-								local tabRef
-
-								for _, tab in ipairs(v39.Tabs) do
-									if Instance1:IsDescendantOf(tab.Page) then
-										tabRef = tab
-										break
-									end
-								end
-
-								if tabRef then
-									num1 = num1 + 1
-									Instance1 = num1
-									local v4 = func8(
-										"TextButton",
-										{
-											Size = UDim2.new(1, 0, 0, 40),
-											BackgroundColor3 = tbl.Field,
-											AutoButtonColor = false,
-											Text = "",
-											LayoutOrder = num1,
-											ZIndex = 61,
-											Parent = v52
-										}
-									)
-									func8("UICorner", {CornerRadius = UDim.new(0, 5), Parent = v4})
-									func8("UICorner", {CornerRadius = UDim.new(0, 5), Parent = v4})
-									local Border = tbl.Border
-									func8(
-										"UIStroke",
-										{
-											Color = Border or tbl.Border,
-											Thickness = 1,
-											Transparency = 0,
-											ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-											Parent = v4
-										}
-									)
-									func8(
-										"UIStroke",
-										{
-											Color = Border or tbl.Border,
-											Thickness = 1,
-											Transparency = 0,
-											ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-											Parent = v4
-										}
-									)
-									local v5 = func8(
-										"Frame",
-										{
-											Size = UDim2.fromOffset(3, 22),
-											AnchorPoint = Vector2.new(0, 0.5),
-											Position = UDim2.new(0, 0, 0.5, 0),
-											BackgroundColor3 = tbl.Accent,
-											BackgroundTransparency = 0.6,
-											BorderSizePixel = 0,
-											ZIndex = 62,
-											Parent = v4
-										}
-									)
-									func8("UICorner", {CornerRadius = UDim.new(0, 2), Parent = v5})
-									func8("UICorner", {CornerRadius = UDim.new(0, 2), Parent = v5})
-									local v6 = func13(v4, func7(v3.Title, v2), tbl.TextBright)
-									v6.Position = UDim2.fromOffset(12, 4)
-									v6.Size = UDim2.new(1, -24, 0, 17)
-									v6.TextTruncate = Enum.TextTruncate.AtEnd
-									v6.ZIndex = 62
-									local v7 =
-										tabRef.Name .. (v3.Section and " > " .. v3.Section or "")
-
-									local tbl1 = {
-										BackgroundTransparency = 1,
-										Text = string.gsub(
-											string.gsub(string.gsub(v7, "&", "&amp;"), "<", "&lt;"),
-											">",
-											"&gt;"
-										),
-										TextColor3 = tbl.TextDim or tbl.Text,
-										TextSize = 11,
-										Font = tbl.Font
-									}
-
-									tbl1.TextXAlignment = Enum.TextXAlignment.Left
-									tbl1.TextYAlignment = Enum.TextYAlignment.Center
-									tbl1.RichText = true
-									tbl1.Parent = v4
-									local v8 = func8("TextLabel", tbl1)
-									v8.Position = UDim2.fromOffset(12, 21)
-									v8.Size = UDim2.new(1, -24, 0, 14)
-									v8.TextTruncate = Enum.TextTruncate.AtEnd
-									v8.ZIndex = 62
-									v3.Tab = tabRef
-									tbl12[Instance1] = {Button = v4, Bar = v5, Entry = v3}
-									local connection = v4.MouseEnter:Connect(function()
-										func17(Instance1)
-									end)
-									table.insert(tbl6.Connections, connection)
-									local connection1 = v4.Activated:Connect(function()
-										func16(v3)
-									end)
-									table.insert(tbl6.Connections, connection1)
-
-									if num1 >= 50 then
-										break
-									end
-								end
-							end
-						end
-					end
-
-					if num1 == 0 then
-						local v9 = v1
-						local v10 = func6(v9)
-						v9 = '"'
-						local v11 = v10 .. '"'
-						local v12 = func13(v52, 'no results for "' .. v11, tbl.TextDim)
-						local new = UDim2.new
-						v11 = 0
-						v12.Size = new(1, 0, 0, 28)
-						v12.ZIndex = 61
-					else
-						func17(1)
-					end
-				end)
-			table.insert(tbl6.Connections, connection18)
-			local connection19 = v50.Focused:Connect(function()
-				TweenService:Create(v47, tweenInfo1 or tweenInfo, {Color = tbl.Accent}):Play()
-			end)
-			table.insert(tbl6.Connections, connection19)
-			local connection20 = v50.FocusLost:Connect(function(enterPressed, input)
-				TweenService:Create(v47, tweenInfo1 or tweenInfo, {Color = tbl.Border}):Play()
-				if enterPressed and tbl12[num] then
-					func16(tbl12[num].Entry)
-				elseif input and input.KeyCode == Enum.KeyCode.Escape then
-					v50.Text = ""
-				end
-			end)
-			table.insert(tbl6.Connections, connection20)
-			local connection21 = v51.Activated:Connect(function()
-				v50.Text = ""
-				v50:CaptureFocus()
-			end)
-			table.insert(tbl6.Connections, connection21)
-			local connection22 = UserInputService.InputBegan:Connect(function(input)
-				if not v50:IsFocused() or #tbl12 == 0 then
-					return
-				end
-				if input.KeyCode == Enum.KeyCode.Down then
-					func17(math.min(#tbl12, num + 1))
-				elseif input.KeyCode == Enum.KeyCode.Up then
-					func17(math.max(1, num - 1))
-				end
-			end)
-			table.insert(tbl6.Connections, connection22)
-			v39.SearchBox = v50
-
-			function v39.ClearSearch()
-				if v50.Text ~= "" then
-					v50.Text = ""
-				end
-			end
-
-			function v39.FocusSearch()
-				v50:CaptureFocus()
-			end
-		end
-
-		if v1.Collapsed then
-			v39:SetCollapsed(true)
-		end
-	end
-
-	func8(
-		"TextButton",
-		{
-			Name = func(),
-			Size = UDim2.fromOffset(0, 0),
-			BackgroundTransparency = 1,
-			Text = "",
-			Modal = true,
-			Selectable = false,
-			Parent = func1
-		}
-	)
-
-	if v1.UnlockMouse == false then
-		tbl6.UnlockMouse = false
-	end
-
-	if v1.Glass ~= nil then
-		tbl6.Glass = v1.Glass and true or false
-	end
-
-	if v1.GlassBlur ~= nil then
-		tbl6.GlassBlur = v1.GlassBlur and true or false
-	end
-
-	table.insert(tbl6.Windows, v39)
-	tbl6:BindMouseUnlock()
-
-	if tbl6.Glass then
-		tbl6:SetGlass(true)
-	end
-
-	return v39
+	table.insert(Library.Windows, window)
+	return window
 end
 
-tbl6.UnlockMouse = true
-
-function tbl6:MenuOpen()
-	for _, window in ipairs(self.Windows) do
-		if
-			window.Visible
-				and window.Main
-				and window.Main.Visible
-				and window.Gui
-				and window.Gui.Enabled ~= false
-		then
-			return true
+function Library:Notify(opts, text, duration)
+	if self.NotificationsEnabled == false then return end
+	if type(opts) == "string" then
+		opts = { Title = opts, Text = text, Duration = duration }
+	end
+	opts = opts or {}
+	opts.Text = opts.Text or opts.Content or opts.Description
+	local styled = opts.Color ~= nil or (type(opts.Style) == "string" and string.lower(opts.Style) ~= "normal")
+	local accent = opts.Color or StyleColor(opts.Style, Theme.Accent)
+	local iconName = opts.Icon
+	if iconName == nil and type(opts.Style) == "string" then
+		local key = string.lower(opts.Style)
+		if key == "warning" or key == "warn" or key == "yellow" then
+			iconName = "alert-triangle"
+		elseif key == "danger" or key == "error" or key == "red" then
+			iconName = "x-circle"
+		elseif key == "success" or key == "green" then
+			iconName = "check-circle"
 		end
 	end
-	return false
-end
-
-function tbl6:ReleaseMouse()
-	local MouseSaved = self.MouseSaved
-
-	if not MouseSaved then
-		return
-	end
-
-	self.MouseSaved = nil
-	pcall(function()
-		if UserInputService.MouseIconEnabled ~= MouseSaved.Icon then
-			UserInputService.MouseIconEnabled = MouseSaved.Icon
-		end
-	end)
-end
-
-function tbl6:BindMouseUnlock()
-	if self.MouseBind then
-		return
-	end
-
-	self.MouseBind = func()
-	pcall(function()
-		RunService:BindToRenderStep(
-			self.MouseBind,
-			Enum.RenderPriority.Last.Value,
-			function()
-				if not (self.UnlockMouse and self:MenuOpen()) then
-					self:ReleaseMouse()
-					return
-				end
-
-				if not self.MouseSaved then
-					self.MouseSaved = {Icon = UserInputService.MouseIconEnabled}
-				end
-
-				if UserInputService.MouseBehavior ~= Enum.MouseBehavior.Default then
-					UserInputService.MouseBehavior = Enum.MouseBehavior.Default
-				end
-
-				if not self.CursorEnabled and not UserInputService.MouseIconEnabled then
-					UserInputService.MouseIconEnabled = true
-				end
-			end
-		)
-	end)
-end
-
-local tbl14 = {}
-
-function tbl6:StopBlur()
-	if tbl14.Conn then
-		tbl14.Conn:Disconnect()
-		tbl14.Conn = nil
-	end
-
-	local Dof = tbl14.Dof
-	local Part = tbl14.Part
-	tbl14.Dof = nil
-	tbl14.Part = nil
-	tbl14.Mesh = nil
-
-	if Part then
-		pcall(function()
-			Part:Destroy()
-		end)
-	end
-
-	if Dof then
-		pcall(function()
-			TweenService:Create(Dof, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {NearIntensity = 0})
-				:Play()
-		end)
-		task.delay(
-			0.25,
-			function()
-				pcall(function()
-					Dof:Destroy()
-				end)
-			end
-		)
-	end
-end
-
-function tbl6.BlurStep(arg1)
-	local CurrentCamera = workspace.CurrentCamera
-	local Part = tbl14.Part
-	local Mesh = tbl14.Mesh
-
-	if not (CurrentCamera and Part and Mesh) then
-		return
-	end
-
-	local Main
-
-	for _, window in ipairs(arg1.Windows) do
-		if window.Visible and window.Main and window.Main.Parent and window.Main.Visible then
-			Main = window.Main
-			break
-		end
-	end
-
-	if not Main then
-		if Part.Parent then
-			Part.Parent = nil
-		end
-		return
-	end
-
-	local AbsolutePosition = Main.AbsolutePosition
-	local AbsoluteSize = Main.AbsoluteSize
-	local num = 0
-	pcall(function()
-		num = GuiService:GetGuiInset().Y
-		local TopbarInset = GuiService.TopbarInset
-
-		if TopbarInset and TopbarInset.Height > num then
-			num = TopbarInset.Height
-		end
-	end)
-	local v1 = AbsolutePosition + Vector2.new(0, num) + (arg1.GlassBlurOffset or Vector2.zero)
-	local v2 = math.clamp(8 + CurrentCamera.ViewportSize.Y / 2560 * 48, 8, 56)
-	local v3 = v1.X + v2
-	local v4 = v1.Y + v2
-	local v5 = v1.X + AbsoluteSize.X - v2
-	local v6 = v1.Y + AbsoluteSize.Y - v2
-
-	if v5 <= v3 or v6 <= v4 then
-		return
-	end
-
-	local v7 = CurrentCamera:ViewportPointToRay(v3, v4)
-	local v8 = v7.Origin + v7.Direction * 0.001
-	local v9 = CurrentCamera:ViewportPointToRay(v5, v4)
-	local v10 = v9.Origin + v9.Direction * 0.001
-	local v11 = CurrentCamera:ViewportPointToRay(v5, v6)
-	local v12 = v11.Origin + v11.Direction * 0.001
-	Part.CFrame = CFrame.fromMatrix(
-		(v8 + v12) / 2,
-		CurrentCamera.CFrame.RightVector,
-		CurrentCamera.CFrame.UpVector
-	)
-	Mesh.Scale = Vector3.new((v10 - v8).Magnitude, (v10 - v12).Magnitude, 0)
-
-	if Part.Parent ~= CurrentCamera then
-		Part.Parent = CurrentCamera
-	end
-end
-
-function tbl6:StartBlur()
-	if tbl14.Conn then
-		return
-	end
-
-	local depthOfFieldEffect = Instance.new("DepthOfFieldEffect")
-	depthOfFieldEffect.Name = func()
-	depthOfFieldEffect.FarIntensity = 0
-	depthOfFieldEffect.InFocusRadius = 0.1
-	depthOfFieldEffect.FocusDistance = 0.05
-	depthOfFieldEffect.NearIntensity = 0
-	pcall(function()
-		depthOfFieldEffect.Parent = Lighting
-	end)
-	local part = Instance.new("Part")
-	part.Name = func()
-	part.Color = Color3.new(0, 0, 0)
-	part.Material = Enum.Material.Glass
-	part.Size = Vector3.new(1, 1, 0)
-	part.Anchored = true
-	part.CanCollide = false
-	part.CanQuery = false
-	part.CanTouch = false
-	part.Locked = true
-	part.CastShadow = false
-	part.Transparency = 0.98
-	local specialMesh = Instance.new("SpecialMesh")
-	specialMesh.MeshType = Enum.MeshType.Brick
-	specialMesh.Offset = Vector3.new(0, 0, -9.9999999999999995e-07)
-	specialMesh.Parent = part
-	tbl14.Dof = depthOfFieldEffect
-	tbl14.Part = part
-	tbl14.Mesh = specialMesh
-	pcall(function()
-		TweenService:Create(
-			depthOfFieldEffect,
-			TweenInfo.new(0.25, Enum.EasingStyle.Quad),
-			{NearIntensity = 1}
-		)
-			:Play()
-	end)
-	tbl14.Conn = RunService.RenderStepped:Connect(function()
-		pcall(self.BlurStep, self)
-	end)
-end
-
-function tbl6:UpdateBlur()
-	if self.Glass and self.GlassBlur ~= false and #self.Windows > 0 then
-		self:StartBlur()
-	else
-		self:StopBlur()
-	end
-end
-
-function tbl6:SetGlass(arg2)
-	local v1 = arg2 and true or false
-	self.Glass = v1
-	func7()
-
-	if v1 then
-		for k in pairs(tbl1) do
-			pcall(func6, k)
-		end
-	end
-
-	self:UpdateBlur()
-	return v1
-end
-
-function tbl6.SetGlassStrength(arg1, arg2)
-	arg1.GlassStrength = math.clamp(tonumber(arg2) or 1, 0, 1.5)
-
-	if arg1.Glass then
-		func7()
-		for k in pairs(tbl1) do
-			pcall(func6, k)
-		end
-	end
-
-	return arg1.GlassStrength
-end
-
-function tbl6.SetGlassBlur(arg1, arg2)
-	arg1.GlassBlur = arg2 and true or false
-	arg1:UpdateBlur()
-	return arg1.GlassBlur
-end
-
-function tbl6.Watermark(arg1, arg2)
-	local v1 = arg2
-
-	if type(arg2) ~= "table" then
-		v1 = {Title = arg2}
-	end
-
-	if arg1.WatermarkApi and not arg1.WatermarkApi.Dead then
-		arg1.WatermarkApi:Destroy()
-	end
-
-	local v2 = func8(
-		"ScreenGui",
-		{
-			Name = func(),
+	if not self.NotifyGui then
+		local gui = New("ScreenGui", {
+			Name = "FacilityNotifications",
 			ResetOnSpawn = false,
 			IgnoreGuiInset = true,
 			ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-			AutoLocalize = false,
-			DisplayOrder = 2147483626
-		}
-	)
-	func2(v2)
-	local v3 = v1.Margin or 16
-	local v4 = func8(
-		"Frame",
-		{
-			Size = UDim2.fromOffset(0, 30),
-			AutomaticSize = Enum.AutomaticSize.X,
-			BackgroundColor3 = tbl.Window,
-			BorderSizePixel = 0,
-			Active = true,
-			Visible = v1.Visible ~= false,
-			Parent = v2,
-			ThemeTag = {BackgroundColor3 = "Window"}
-		}
-	)
-	func9(v4, 7)
-	func10(v4, tbl.WindowBorder)
-	func11(v4, 0, 12, 0, 12)
-	func12(v4, 10, Enum.FillDirection.Horizontal).VerticalAlignment = Enum.VerticalAlignment.Center
-	local tbl1 = {Gui = v2, Frame = v4, Visible = v4.Visible, Items = {}, Dead = false}
-
-	local function func1(arg1)
-		local str = tostring(arg1 or "TopRight")
-		local v1 = string.find(str, "Right") ~= nil
-		local v2 = string.find(str, "Bottom") ~= nil
-		v4.AnchorPoint = Vector2.new(v1 and 1 or 0, v2 and 1 or 0)
-		v4.Position = UDim2.new(v1 and 1 or 0, v1 and -v3 or v3, v2 and 1 or 0, v2 and -v3 or v3)
-	end
-
-	if typeof(v1.Position) == "UDim2" then
-		v4.Position = v1.Position
-	else
-		func1(v1.Position)
-	end
-
-	local v5 = func26(v4, v1.Icon, tbl.Accent, 15)
-
-	if v5 then
-		v5.LayoutOrder = 0
-		tbl6:Tag(v5, {ImageColor3 = "Accent"})
-	end
-
-	local v6 = func8(
-		"Frame",
-		{
-			Size = UDim2.fromScale(0, 1),
-			AutomaticSize = Enum.AutomaticSize.X,
+		AutoLocalize = false,
+			DisplayOrder = 1000,
+		})
+		ParentGui(gui)
+		local holder = New("Frame", {
+			Size = UDim2.fromOffset(260, 400),
+			AnchorPoint = Vector2.new(1, 1),
+			Position = UDim2.new(1, -18, 1, -18),
 			BackgroundTransparency = 1,
-			LayoutOrder = 1,
-			Visible = v1.Title ~= false,
-			Parent = v4
-		}
-	)
-	func12(v6, 0, Enum.FillDirection.Horizontal).VerticalAlignment = Enum.VerticalAlignment.Center
-	local v7 = func13(
-		v6,
-		tostring(v1.Title or "facility"),
-		tbl.TextBright,
-		tbl.TextSize,
-		tbl.FontMedium
-	)
-	v7.Size = UDim2.fromScale(0, 1)
-	v7.AutomaticSize = Enum.AutomaticSize.X
-	local v8 = func13(v6, tostring(v1.Suffix or ""), tbl.Accent, tbl.TextSize, tbl.FontMedium)
-	v8.Size = UDim2.fromScale(0, 1)
-	v8.AutomaticSize = Enum.AutomaticSize.X
-	v8.LayoutOrder = 2
-	v8.Visible = (v1.Suffix or "") ~= ""
-	tbl6:Tag(v7, {TextColor3 = "TextBright"})
-	tbl6:Tag(v8, {TextColor3 = "Accent"})
-	local num = 10
-
-	function tbl1:Add(arg2, arg3)
-		num = num + 1
-		local tbl2 = {}
-		local v5
-		local tbl3 = {Size = UDim2.fromScale(0, 1)}
-		tbl3.AutomaticSize = Enum.AutomaticSize.X
-		tbl3.BackgroundTransparency = 1
-		tbl3.LayoutOrder = num
-		tbl3.Parent = v4
-		local v1 = func8("Frame", tbl3)
-		func12(v1, 6, Enum.FillDirection.Horizontal).VerticalAlignment =
-			Enum.VerticalAlignment.Center
-		func8(
-			"Frame",
-			{
-				Size = UDim2.fromOffset(1, 14),
-				BackgroundColor3 = tbl.BorderSoft,
-				BorderSizePixel = 0,
-				LayoutOrder = 1,
-				Parent = v1,
-				ThemeTag = {BackgroundColor3 = "BorderSoft"}
-			}
-		)
-		local v2 = func13(v1, tostring(arg2 or ""), tbl.TextDim, 12)
-		v2.Size = UDim2.fromScale(0, 1)
-		v2.AutomaticSize = Enum.AutomaticSize.X
-		v2.LayoutOrder = 2
-		v2.Visible = arg2 ~= nil and arg2 ~= ""
-		tbl6:Tag(v2, {TextColor3 = "TextDim"})
-		local v3 = func13(v1, "", tbl.TextBright, 12, tbl.FontMedium)
-		v3.Size = UDim2.fromScale(0, 1)
-		v3.AutomaticSize = Enum.AutomaticSize.X
-		v3.LayoutOrder = 3
-		tbl6:Tag(v3, {TextColor3 = "TextBright"})
-
-		local function func(arg1)
-			v3.Text = tostring(arg1 == nil and "" or arg1)
-		end
-
-		function tbl2.Refresh()
-			if not v5 then
-				return
-			end
-
-			local ok, result = pcall(v5)
-
-			if ok then
-				func(result)
-			end
-		end
-
-		function tbl2:Set(arg2)
-			if type(arg2) == "function" then
-				v5 = arg2
-				tbl2.Refresh()
-			else
-				v5 = nil
-				func(arg2)
-			end
-			return self
-		end
-
-		function tbl2.SetName(arg1, arg2)
-			v2.Text = tostring(arg2 or "")
-			v2.Visible = arg2 ~= nil and arg2 ~= ""
-			return arg1
-		end
-
-		function tbl2:SetVisible(arg2)
-			v1.Visible = arg2 and true or false
-			return self
-		end
-
-		function tbl2.Remove(_)
-			for i, item in ipairs(tbl1.Items) do
-				if item == tbl2 then
-					table.remove(tbl1.Items, i)
-					break
-				end
-			end
-			v1:Destroy()
-		end
-
-		tbl2:Set(arg3)
-		table.insert(tbl1.Items, tbl2)
-		return tbl2
+			Parent = gui,
+		})
+		local l = List(holder, 8)
+		l.VerticalAlignment = Enum.VerticalAlignment.Bottom
+		l.HorizontalAlignment = Enum.HorizontalAlignment.Right
+		self.NotifyGui = gui
+		self.NotifyHolder = holder
 	end
 
-	local num1 = 60
-	local num2 = 0
-	local num3 = 0
-	local connection = RunService.RenderStepped:Connect(function(deltaTime)
-		num2 = num2 + deltaTime
-		num3 = num3 + 1
-
-		if num2 >= 0.5 then
-			num1 = math.floor(num3 / num2 + 0.5)
-			num2 = 0
-			num3 = 0
-		end
-	end)
-
-	local function func3()
-		local ok, result = pcall(function()
-			return game:GetService("Stats").Network.ServerStatsItem["Data Ping"]:GetValue()
-		end)
-
-		if ok and result then
-			return math.floor(result + 0.5) .. " ms"
-		end
-
-		return "n/a"
-	end
-
-	function tbl1.AddFPS(arg1)
-		return
-			arg1:Add(
-				"fps",
-				function()
-					return num1
-				end
-			)
-	end
-
-	function tbl1.AddPing(arg1)
-		return arg1:Add("ping", func3)
-	end
-
-	function tbl1.AddTime(arg1)
-		return
-			arg1:Add(
-				nil,
-				function()
-					return os.date("%H:%M:%S")
-				end
-			)
-	end
-
-	function tbl1.AddPlayer(arg1)
-		return
-			arg1:Add(
-				nil,
-				function()
-					local LocalPlayer = Players.LocalPlayer
-					return LocalPlayer and LocalPlayer.DisplayName or ""
-				end
-			)
-	end
-
-	function tbl1.AddFlag(arg1, arg2, arg3)
-		return
-			arg1:Add(
-				arg2,
-				function()
-					local v1 = tbl6.Flags[arg3]
-
-					if type(v1) == "boolean" then
-						return v1 and "on" or "off"
-					end
-
-					if type(v1) == "table" then
-						return table.concat(v1, ", ")
-					end
-
-					return v1
-				end
-			)
-	end
-
-	function tbl1.SetTitle(arg1, arg2, arg3)
-		v7.Text = tostring(arg2 or "")
-		v6.Visible = arg2 ~= nil and arg2 ~= false and arg2 ~= ""
-
-		if arg3 ~= nil then
-			v8.Text = tostring(arg3)
-			v8.Visible = arg3 ~= ""
-		end
-
-		return arg1
-	end
-
-	function tbl1.SetPosition(arg1, position)
-		if typeof(position) == "UDim2" then
-			v4.AnchorPoint = Vector2.zero
-			v4.Position = position
-		else
-			func1(position)
-		end
-		return arg1
-	end
-
-	function tbl1:SetVisible(arg2)
-		self.Visible = arg2 and true or false
-		v4.Visible = self.Visible
-		return self
-	end
-
-	function tbl1:Toggle()
-		return self:SetVisible(not self.Visible)
-	end
-
-	function tbl1:Destroy()
-		if self.Dead then
-			return
-		end
-
-		self.Dead = true
-		pcall(function()
-			connection:Disconnect()
-		end)
-		pcall(function()
-			v2:Destroy()
-		end)
-
-		if tbl6.WatermarkApi == self then
-			tbl6.WatermarkApi = nil
-		end
-	end
-
-	if v1.Draggable ~= false then
-		local flag
-		local Position
-		local Position1
-		local connection1 = v4.InputBegan:Connect(function(input)
-			if
-				input.UserInputType ~= Enum.UserInputType.MouseButton1
-					and input.UserInputType ~= Enum.UserInputType.Touch
-			then
-				return
-			end
-
-			flag = true
-			Position = input.Position
-			Position1 = v4.Position
-			input.Changed:Connect(function()
-				if input.UserInputState == Enum.UserInputState.End then
-					flag = false
-				end
-			end)
-		end)
-		table.insert(tbl6.Connections, connection1)
-		local connection2 = UserInputService.InputChanged:Connect(function(input)
-			if not flag then
-				return
-			end
-
-			if
-				input.UserInputType ~= Enum.UserInputType.MouseMovement
-					and input.UserInputType ~= Enum.UserInputType.Touch
-			then
-				return
-			end
-
-			local v1 = input.Position - Position
-			v4.Position = UDim2.new(
-				Position1.X.Scale,
-				Position1.X.Offset + v1.X,
-				Position1.Y.Scale,
-				Position1.Y.Offset + v1.Y
-			)
-		end)
-		table.insert(tbl6.Connections, connection2)
-	end
-
-	local tbl2 = {
-		FPS = tbl1.AddFPS,
-		Ping = tbl1.AddPing,
-		Time = tbl1.AddTime,
-		Player = tbl1.AddPlayer
-	}
-
-	for _, v9 in ipairs(v1.Items or {"FPS", "Ping"}) do
-		if type(v9) == "string" and tbl2[v9] then
-			tbl2[v9](tbl1)
-		elseif type(v9) == "table" then
-			tbl1:Add(v9.Name or v9.Title, v9.Value)
-		end
-	end
-
-	local v10 = v1.Interval or 0.5
-	task.spawn(function()
-		while not tbl1.Dead do
-			for _, item in ipairs(tbl1.Items) do
-				item.Refresh()
-			end
-			task.wait(v10)
-		end
-	end)
-	arg1.WatermarkApi = tbl1
-	return tbl1
-end
-
-function tbl6:Notify(arg2, arg3, arg4)
-	local v1 = arg2
-
-	if self.NotificationsEnabled == false then
-		return
-	end
-
-	if type(arg2) == "string" then
-		v1 = {Title = arg2, Text = arg3, Duration = arg4}
-	end
-
-	local v2 = v1 or {}
-	v2.Text = v2.Text or v2.Content or v2.Description
-	local v3 = v2.Color ~= nil or type(v2.Style) == "string" and string.lower(v2.Style) ~= "normal"
-	local v4 = v2.Color or func22(v2.Style, tbl.Accent)
-	local Icon = v2.Icon
-
-	if Icon == nil and type(v2.Style) == "string" then
-		local v5 = string.lower(v2.Style)
-		if v5 == "warning" or v5 == "warn" or v5 == "yellow" then
-			Icon = "alert-triangle"
-		elseif v5 == "danger" or v5 == "error" or v5 == "red" then
-			Icon = "x-circle"
-		elseif v5 == "success" then
-			Icon = "check-circle"
-		elseif v5 == "green" then
-			Icon = "check-circle"
-		end
-	end
-
-	if not self.NotifyGui then
-		local v6 = func8(
-			"ScreenGui",
-			{
-				Name = func(),
-				ResetOnSpawn = false,
-				IgnoreGuiInset = true,
-				ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-				AutoLocalize = false,
-				DisplayOrder = 2147483637
-			}
-		)
-		func2(v6)
-		local v7 = func8(
-			"Frame",
-			{
-				Size = UDim2.fromOffset(260, 400),
-				AnchorPoint = Vector2.new(1, 1),
-				Position = UDim2.new(1, -18, 1, -18),
-				BackgroundTransparency = 1,
-				Parent = v6
-			}
-		)
-		local v8 = func12(v7, 8)
-		v8.VerticalAlignment = Enum.VerticalAlignment.Bottom
-		v8.HorizontalAlignment = Enum.HorizontalAlignment.Right
-		self.NotifyGui = v6
-		self.NotifyHolder = v7
-	end
-
-	local v9 = self.NotificationLimit or 5
-	local tbl1 = {}
-
+	local limit = self.NotificationLimit or 5
+	local live = {}
 	for _, child in ipairs(self.NotifyHolder:GetChildren()) do
-		if child:IsA("Frame") then
-			table.insert(tbl1, child)
-		end
+		if child:IsA("Frame") then table.insert(live, child) end
+	end
+	for index = 1, #live - (limit - 1) do
+		pcall(function() live[index]:Destroy() end)
 	end
 
-	for i = 1, tonumber(#tbl1 - (v9 - 1)) do
-		pcall(function()
-			tbl1[i]:Destroy()
-		end)
+	local card = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundColor3 = Theme.Section,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Parent = self.NotifyHolder,
+	})
+	Corner(card, 6)
+	local cStroke = Stroke(card, Theme.SectionBorder, 1, 1)
+	local bar = New("Frame", {
+		Size = UDim2.new(0, 12, 1, 0),
+		Position = UDim2.fromOffset(0, 0),
+		BackgroundColor3 = accent,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Parent = card,
+	})
+	Corner(bar, 6)
+	local barCover = New("Frame", {
+		Size = UDim2.new(0, 9, 1, 0),
+		Position = UDim2.fromOffset(3, 0),
+		BackgroundColor3 = Theme.Section,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Parent = card,
+	})
+	local inner = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Parent = card,
+	})
+	Pad(inner, 10, 12, 10, 14)
+	List(inner, 3)
+
+	local headRow = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 16),
+		BackgroundTransparency = 1,
+		Parent = inner,
+	})
+	local icon = AttachIcon(headRow, iconName, accent, 14)
+	if icon then icon.ImageTransparency = 1 end
+	local inset = icon and 19 or 0
+	local head = Label(headRow, opts.Title or "notice", styled and accent or Theme.TextBright, 13, Theme.FontMedium)
+	head.Position = UDim2.fromOffset(inset, 0)
+	head.Size = UDim2.new(1, -inset, 1, 0)
+	head.TextTransparency = 1
+	local text
+	if opts.Text then
+		text = Label(inner, opts.Text, Theme.Text, 12)
+		text.Size = UDim2.new(1, 0, 0, 0)
+		text.AutomaticSize = Enum.AutomaticSize.Y
+		text.TextWrapped = true
+		text.LayoutOrder = 2
+		text.TextTransparency = 1
 	end
 
-	local v10 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundColor3 = tbl.Section,
-			BackgroundTransparency = 1,
-			BorderSizePixel = 0,
-			Parent = self.NotifyHolder,
-			ThemeTag = {BackgroundColor3 = "Section"}
-		}
-	)
-	func9(v10, 6)
-	local v11 = func10(v10, tbl.SectionBorder, 1, 1)
-	local v12 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(0, 12, 1, 0),
-			Position = UDim2.fromOffset(0, 0),
-			BackgroundColor3 = v4,
-			BackgroundTransparency = 1,
-			BorderSizePixel = 0,
-			Parent = v10
-		}
-	)
-	func9(v12, 6)
-	local v13 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(0, 9, 1, 0),
-			Position = UDim2.fromOffset(3, 0),
-			BackgroundColor3 = tbl.Section,
-			BackgroundTransparency = 1,
-			BorderSizePixel = 0,
-			Parent = v10,
-			ThemeTag = {BackgroundColor3 = "Section"}
-		}
-	)
-	local v14 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			Parent = v10
-		}
-	)
-	func11(v14, 10, 12, 10, 14)
-	func12(v14, 3)
-	local v15 = func8(
-		"Frame",
-		{Size = UDim2.new(1, 0, 0, 16), BackgroundTransparency = 1, Parent = v14}
-	)
-	local v16 = func26(v15, Icon, v4, 14)
+	card.Position = UDim2.fromOffset(20, 0)
+	Tween(card, { BackgroundTransparency = 0, Position = UDim2.fromOffset(0, 0) })
+	Tween(cStroke, { Transparency = 0 })
+	Tween(bar, { BackgroundTransparency = 0 })
+	Tween(barCover, { BackgroundTransparency = 0 })
+	Tween(head, { TextTransparency = 0 })
+	if icon then Tween(icon, { ImageTransparency = 0 }) end
+	if text then Tween(text, { TextTransparency = 0 }) end
 
-	if v16 then
-		v16.ImageTransparency = 1
-	end
-
-	local v17 = v16 and 19 or 0
-	local v18 = func13(v15, v2.Title or "notice", v3 and v4 or tbl.TextBright, 13, tbl.FontMedium)
-	v18.Position = UDim2.fromOffset(v17, 0)
-	v18.Size = UDim2.new(1, -v17, 1, 0)
-	v18.TextTransparency = 1
-	local v19
-
-	if v2.Text then
-		v19 = func13(v14, v2.Text, tbl.Text, 12)
-		v19.Size = UDim2.new(1, 0, 0, 0)
-		v19.AutomaticSize = Enum.AutomaticSize.Y
-		v19.TextWrapped = true
-		v19.LayoutOrder = 2
-		v19.TextTransparency = 1
-	end
-
-	v10.Position = UDim2.new(1, 0, 0, 0)
-	v10.BackgroundTransparency = 0
-	func14(v10, {Position = UDim2.fromOffset(0, 0)})
-	func14(v11, {Transparency = 0})
-	func14(v12, {BackgroundTransparency = 0})
-	func14(v13, {BackgroundTransparency = 0})
-	func14(v18, {TextTransparency = 0})
-
-	if v16 then
-		func14(v16, {ImageTransparency = 0})
-	end
-
-	if v19 then
-		func14(v19, {TextTransparency = 0})
-	end
-
-	task.delay(
-		v2.Duration or 3.5,
-		function()
-			if not v10.Parent then
-				return
-			end
-
-			func14(v10, {BackgroundTransparency = 1, Position = UDim2.fromOffset(20, 0)})
-			func14(v11, {Transparency = 1})
-			func14(v12, {BackgroundTransparency = 1})
-			func14(v13, {BackgroundTransparency = 1})
-			func14(v18, {TextTransparency = 1})
-
-			if v16 then
-				func14(v16, {ImageTransparency = 1})
-			end
-
-			if v19 then
-				func14(v19, {TextTransparency = 1})
-			end
-
-			func14(v10, {Position = UDim2.new(0, 20, 0, 0)})
-			task.wait(0.22)
-			v10:Destroy()
-		end
-	)
+	task.delay(opts.Duration or 3.5, function()
+		if not card.Parent then return end
+		Tween(card, { BackgroundTransparency = 1, Position = UDim2.fromOffset(20, 0) })
+		Tween(cStroke, { Transparency = 1 })
+		Tween(bar, { BackgroundTransparency = 1 })
+		Tween(barCover, { BackgroundTransparency = 1 })
+		Tween(head, { TextTransparency = 1 })
+		if icon then Tween(icon, { ImageTransparency = 1 }) end
+		if text then Tween(text, { TextTransparency = 1 }) end
+		task.wait(0.22)
+		card:Destroy()
+	end)
 end
 
-local tbl15 = {
+local MOUSE_KEYS = {
 	MB1 = Enum.UserInputType.MouseButton1,
 	MB2 = Enum.UserInputType.MouseButton2,
-	MB3 = Enum.UserInputType.MouseButton3
+	MB3 = Enum.UserInputType.MouseButton3,
 }
 
-function tbl6.SetToggleKey(arg1, toggleKey)
-	arg1.ToggleKey = nil
-	arg1.ToggleInput = nil
-
-	if typeof(toggleKey) == "EnumItem" then
-		if toggleKey.EnumType == Enum.UserInputType then
-			arg1.ToggleInput = toggleKey
+function Library:SetToggleKey(key)
+	self.ToggleKey = nil
+	self.ToggleInput = nil
+	if typeof(key) == "EnumItem" then
+		if key.EnumType == Enum.UserInputType then
+			self.ToggleInput = key
 		else
-			arg1.ToggleKey = toggleKey
+			self.ToggleKey = key
 		end
-	elseif type(toggleKey) == "string" then
-		if tbl15[toggleKey] then
-			arg1.ToggleInput = tbl15[toggleKey]
+	elseif type(key) == "string" then
+		if MOUSE_KEYS[key] then
+			self.ToggleInput = MOUSE_KEYS[key]
 		else
-			local ok, result = pcall(function()
-				return Enum.KeyCode[toggleKey]
-			end)
-			arg1.ToggleKey = ok and result or nil
+			local ok, code = pcall(function() return Enum.KeyCode[key] end)
+			self.ToggleKey = ok and code or nil
 		end
 	end
-
-	return arg1.ToggleKey or arg1.ToggleInput
+	return self.ToggleKey or self.ToggleInput
 end
 
-tbl6.Panels = {}
+Library.Panels = {}
 
-function tbl6.Panel(arg1, arg2)
-	local v1 = arg2 or {}
-	local v2 = func8(
-		"ScreenGui",
-		{
-			Name = func(),
-			ResetOnSpawn = false,
-			IgnoreGuiInset = true,
-			ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-			AutoLocalize = false,
-			DisplayOrder = v1.DisplayOrder or 2147483617
-		}
-	)
-	func2(v2)
-	v2.Name = func()
-	local v3 = func8(
-		"Frame",
-		{Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = v2}
-	)
-	local v4 = func8("UIScale", {Parent = v3})
-	local v5 = func8(
-		"Frame",
-		{
-			Size = v1.Height and UDim2.fromOffset(v1.Width or 180, v1.Height)
-				or UDim2.new(0, v1.Width or 180, 0, 0),
-			AutomaticSize = not v1.Height and Enum.AutomaticSize.Y or Enum.AutomaticSize.None,
-			Position = v1.Position or UDim2.fromOffset(18, 90),
-			BackgroundColor3 = tbl.Section,
-			BorderSizePixel = 0,
-			Active = true,
-			Parent = v3,
-			ThemeTag = {BackgroundColor3 = "Section"}
-		}
-	)
-	func9(v5, 8)
-	func10(v5, tbl.SectionBorder)
-	local v6 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
+function Library:Panel(opts)
+	opts = opts or {}
+
+	local gui = New("ScreenGui", {
+		Name = opts.Name or "FacilityPanel",
+		ResetOnSpawn = false,
+		IgnoreGuiInset = true,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		AutoLocalize = false,
+		DisplayOrder = opts.DisplayOrder or 997,
+	})
+	ParentGui(gui)
+
+	local root = New("Frame", {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Parent = gui,
+	})
+	local rootScale = New("UIScale", { Parent = root })
+
+	local frame = New("Frame", {
+		Size = opts.Height
+			and UDim2.fromOffset(opts.Width or 180, opts.Height)
+			or UDim2.new(0, opts.Width or 180, 0, 0),
+		AutomaticSize = (not opts.Height) and Enum.AutomaticSize.Y or Enum.AutomaticSize.None,
+		Position = opts.Position or UDim2.fromOffset(18, 90),
+		BackgroundColor3 = Theme.Section,
+		BorderSizePixel = 0,
+		Active = true,
+		Parent = root,
+	})
+	Corner(frame, 8)
+	Stroke(frame, Theme.SectionBorder)
+
+	local stack = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Parent = frame,
+	})
+	List(stack, 0)
+
+	local headerChevron, headerTitle, headerButton
+	if opts.Title then
+		local header = New("Frame", {
+			Size = UDim2.new(1, 0, 0, 32),
 			BackgroundTransparency = 1,
-			Parent = v5
-		}
-	)
-	func12(v6, 0)
-	local v11
-	local v12
+			Parent = stack,
+		})
+		Pad(header, 0, 11, 0, 11)
 
-	if v1.Title then
-		local v7 = func8(
-			"Frame",
-			{Size = UDim2.new(1, 0, 0, 32), BackgroundTransparency = 1, Parent = v6}
-		)
-		func11(v7, 0, 11, 0, 11)
-		local v8 = func26(v7, v1.Icon, tbl.TextBright, 14)
-
-		if v8 then
-			v8.AnchorPoint = Vector2.new(0, 0.5)
-			v8.Position = UDim2.new(0, 0, 0.5, 0)
+		local icon = AttachIcon(header, opts.Icon, Theme.TextBright, 14)
+		if icon then
+			icon.AnchorPoint = Vector2.new(0, 0.5)
+			icon.Position = UDim2.new(0, 0, 0.5, 0)
 		end
+		local inset = icon and 20 or 0
+		headerTitle = Label(header, opts.Title, Theme.TextBright, Theme.TextSize, Theme.FontMedium)
+		headerTitle.Position = UDim2.fromOffset(inset, 0)
+		headerTitle.Size = UDim2.new(1, -inset - 16, 1, 0)
 
-		local v9 = v8 and 20 or 0
-		local v10 = func13(v7, v1.Title, tbl.TextBright, tbl.TextSize, tbl.FontMedium)
-		v10.Position = UDim2.fromOffset(v9, 0)
-		v10.Size = UDim2.new(1, -v9 - 16, 1, 0)
-		v11 = func15(v7, tbl.TextDim)
-		v11.AnchorPoint = Vector2.new(1, 0.5)
-		v11.Position = UDim2.new(1, 0, 0.5, 0)
-		v12 = func8(
-			"TextButton",
-			{
-				Size = UDim2.fromOffset(26, 26),
-				AnchorPoint = Vector2.new(1, 0.5),
-				Position = UDim2.new(1, 6, 0.5, 0),
-				BackgroundTransparency = 1,
-				AutoButtonColor = false,
-				Text = "",
-				ZIndex = 2,
-				Parent = v7
-			}
-		)
-		func8(
-			"Frame",
-			{
-				Size = UDim2.new(1, 0, 0, 1),
-				BackgroundColor3 = tbl.BorderSoft,
-				BorderSizePixel = 0,
-				LayoutOrder = 2,
-				Parent = v6,
-				ThemeTag = {BackgroundColor3 = "BorderSoft"}
-			}
-		)
-	end
+		headerChevron = Chevron(header, Theme.TextDim)
+		headerChevron.AnchorPoint = Vector2.new(1, 0.5)
+		headerChevron.Position = UDim2.new(1, 0, 0.5, 0)
 
-	local v13 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			ClipsDescendants = true,
-			LayoutOrder = 3,
-			Parent = v6
-		}
-	)
-	func11(v13, v1.Title and 9 or 11, 11, 11, 11)
-	func12(v13, 8)
-	local v14 = func8(
-		"Frame",
-		{Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 300, Parent = v3}
-	)
-	local v15 = func8(
-		"TextButton",
-		{
-			Size = UDim2.fromScale(1, 1),
+		headerButton = New("TextButton", {
+			Size = UDim2.fromOffset(26, 26),
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, 6, 0.5, 0),
 			BackgroundTransparency = 1,
 			AutoButtonColor = false,
 			Text = "",
-			Visible = false,
-			ZIndex = 110,
-			Parent = v14
-		}
-	)
-	local v16 = setmetatable(
-		{
-			Gui = v2,
-			Frame = v5,
-			Main = v3,
-			Scale = v4,
-			Overlay = v14,
-			Blocker = v15,
-			FloatStack = {},
-			Modals = {}
-		},
-		{__index = tbl13}
-	)
-	local tbl1 = {Window = v16, Container = v13}
-	tbl1.Float = nil
-	v16.Content = setmetatable(tbl1, tbl8)
-	v16.Open = true
+			ZIndex = 2,
+			Parent = header,
+		})
 
-	function v16:SetOpen(arg2)
-		local v1 = arg2 ~= false
+		New("Frame", {
+			Size = UDim2.new(1, 0, 0, 1),
+			BackgroundColor3 = Theme.BorderSoft,
+			BorderSizePixel = 0,
+			LayoutOrder = 2,
+			Parent = stack,
+		})
+	end
 
-		if v1 == self.Open then
-			return
-		end
+	local body = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		ClipsDescendants = true,
+		LayoutOrder = 3,
+		Parent = stack,
+	})
+	Pad(body, opts.Title and 9 or 11, 11, 11, 11)
+	List(body, 8)
 
-		self.Open = v1
+	local overlay = New("Frame", {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		ZIndex = 300,
+		Parent = root,
+	})
+	local blocker = New("TextButton", {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		AutoButtonColor = false,
+		Text = "",
+		Visible = false,
+		ZIndex = 310,
+		Parent = overlay,
+	})
+
+	-- Window methods are reused so dropdowns, colour pickers and gear popups
+	-- open inside the panel instead of the main window overlay.
+	local api = setmetatable({
+		Gui = gui,
+		Frame = frame,
+		Main = root,
+		Scale = rootScale,
+		Overlay = overlay,
+		Blocker = blocker,
+		FloatStack = {},
+		Modals = {},
+	}, { __index = Window })
+
+	api.Content = NewContainer(api, body)
+	api.Open = true
+
+	function api:SetOpen(state)
+		state = state ~= false
+		if state == self.Open then return end
+		self.Open = state
 		self:CloseFloating()
 
-		if v1 then
-			v13.Visible = true
-			v13.Size = UDim2.new(1, 0, 0, 0)
-			v13.AutomaticSize = Enum.AutomaticSize.Y
-			local Y = v13.AbsoluteSize.Y
-			v13.AutomaticSize = Enum.AutomaticSize.None
-			v13.Size = UDim2.new(1, 0, 0, 0)
-			func14(v13, {Size = UDim2.new(1, 0, 0, Y)}).Completed:Once(function()
-				if self.Open then
-					v13.AutomaticSize = Enum.AutomaticSize.Y
-				end
+		if state then
+			body.Visible = true
+			body.Size = UDim2.new(1, 0, 0, 0)
+			local target = body.AbsoluteSize.Y
+			body.AutomaticSize = Enum.AutomaticSize.Y
+			target = body.AbsoluteSize.Y
+			body.AutomaticSize = Enum.AutomaticSize.None
+			body.Size = UDim2.new(1, 0, 0, 0)
+			Tween(body, { Size = UDim2.new(1, 0, 0, target) }).Completed:Once(function()
+				if self.Open then body.AutomaticSize = Enum.AutomaticSize.Y end
 			end)
 		else
-			local Y1 = v13.AbsoluteSize.Y
-			v13.AutomaticSize = Enum.AutomaticSize.None
-			v13.Size = UDim2.new(1, 0, 0, Y1)
-			func14(v13, {Size = UDim2.new(1, 0, 0, 0)}).Completed:Once(function()
-				if not self.Open then
-					v13.Visible = false
-				end
+			local current = body.AbsoluteSize.Y
+			body.AutomaticSize = Enum.AutomaticSize.None
+			body.Size = UDim2.new(1, 0, 0, current)
+			Tween(body, { Size = UDim2.new(1, 0, 0, 0) }).Completed:Once(function()
+				if not self.Open then body.Visible = false end
 			end)
 		end
 
-		if v11 then
-			func14(v11, {Rotation = v1 and 0 or 180}, tweenInfo1)
+		if headerChevron then
+			Tween(headerChevron, { Rotation = state and 0 or 180 }, EASE_FAST)
 		end
-
 		return self
 	end
 
-	function v16:Toggle()
+	function api:Toggle()
 		return self:SetOpen(not self.Open)
 	end
 
-	if v12 then
-		local connection = v12.Activated:Connect(function()
-			v16:Toggle()
-		end)
-		table.insert(tbl6.Connections, connection)
-		local connection1 = v12.MouseEnter:Connect(function()
-			for _, child in ipairs(v11:GetChildren()) do
-				if child:IsA("Frame") then
-					TweenService:Create(
-						child,
-						tweenInfo1 or tweenInfo,
-						{BackgroundColor3 = tbl.AccentSoft}
-					)
-						:Play()
+	if headerButton then
+		Track(headerButton.Activated:Connect(function()
+			api:Toggle()
+		end))
+		Track(headerButton.MouseEnter:Connect(function()
+			for _, bar in ipairs(headerChevron:GetChildren()) do
+				if bar:IsA("Frame") then
+					Tween(bar, { BackgroundColor3 = Theme.AccentSoft }, EASE_FAST)
 				end
 			end
-		end)
-		table.insert(tbl6.Connections, connection1)
-		local connection2 = v12.MouseLeave:Connect(function()
-			for _, child in ipairs(v11:GetChildren()) do
-				if child:IsA("Frame") then
-					TweenService:Create(
-						child,
-						tweenInfo1 or tweenInfo,
-						{BackgroundColor3 = tbl.TextDim}
-					)
-						:Play()
+		end))
+		Track(headerButton.MouseLeave:Connect(function()
+			for _, bar in ipairs(headerChevron:GetChildren()) do
+				if bar:IsA("Frame") then
+					Tween(bar, { BackgroundColor3 = Theme.TextDim }, EASE_FAST)
 				end
 			end
-		end)
-		table.insert(tbl6.Connections, connection2)
+		end))
 	end
 
-	local connection3 = v15.Activated:Connect(function()
-		v16:CloseFloating()
-	end)
-	table.insert(tbl6.Connections, connection3)
+	Track(blocker.Activated:Connect(function()
+		api:CloseFloating()
+	end))
 
-	function v16:SetVisible(arg2)
-		if not arg2 then
-			self:CloseFloating()
-		end
-		v2.Enabled = arg2 and true or false
+	function api:SetVisible(state)
+		if not state then self:CloseFloating() end
+		gui.Enabled = state and true or false
 	end
 
-	function v16.SetPosition(_, position)
-		v5.Position = position
+	function api:SetPosition(position)
+		frame.Position = position
 	end
 
-	function v16:Destroy()
+	function api:Destroy()
 		self:CloseFloating()
-		v2:Destroy()
-
-		for i, panel in ipairs(tbl6.Panels) do
-			if panel == v16 then
-				table.remove(tbl6.Panels, i)
-				break
-			end
+		gui:Destroy()
+		for index, panel in ipairs(Library.Panels) do
+			if panel == api then table.remove(Library.Panels, index) break end
 		end
 	end
 
-	if v1.Draggable ~= false then
-		local Position
-		local Position1
-		local connection5
-		local connection6
-		local connection4 = v5.InputBegan:Connect(function(input)
-			if
-				input.UserInputType ~= Enum.UserInputType.MouseButton1
-					and input.UserInputType ~= Enum.UserInputType.Touch
-			then
-				return
-			end
-
-			Position = input.Position
-			Position1 = v5.Position
-			connection5 = UserInputService.InputChanged:Connect(function(input)
-				if
-					input.UserInputType ~= Enum.UserInputType.MouseMovement
-						and input.UserInputType ~= Enum.UserInputType.Touch
-				then
-					return
-				end
-
-				local v1 = input.Position - Position
-				v5.Position = UDim2.new(
-					Position1.X.Scale,
-					Position1.X.Offset + v1.X,
-					Position1.Y.Scale,
-					Position1.Y.Offset + v1.Y
-				)
+	if opts.Draggable ~= false then
+		local origin, startPos, moveConn, endConn
+		Track(frame.InputBegan:Connect(function(input)
+			if input.UserInputType ~= Enum.UserInputType.MouseButton1
+				and input.UserInputType ~= Enum.UserInputType.Touch then return end
+			origin = input.Position
+			startPos = frame.Position
+			moveConn = UserInputService.InputChanged:Connect(function(move)
+				if move.UserInputType ~= Enum.UserInputType.MouseMovement
+					and move.UserInputType ~= Enum.UserInputType.Touch then return end
+				local delta = move.Position - origin
+				frame.Position = UDim2.new(
+					startPos.X.Scale, startPos.X.Offset + delta.X,
+					startPos.Y.Scale, startPos.Y.Offset + delta.Y)
 			end)
-			connection6 = UserInputService.InputEnded:Connect(function(input1)
-				if input1.UserInputType ~= input.UserInputType then
-					return
-				end
-
-				if connection5 then
-					connection5:Disconnect()
-					connection5 = nil
-				end
-
-				if connection6 then
-					connection6:Disconnect()
-					connection6 = nil
-				end
+			endConn = UserInputService.InputEnded:Connect(function(ended)
+				if ended.UserInputType ~= input.UserInputType then return end
+				if moveConn then moveConn:Disconnect() moveConn = nil end
+				if endConn then endConn:Disconnect() endConn = nil end
 			end)
-		end)
-		table.insert(tbl6.Connections, connection4)
+		end))
 	end
 
-	if v1.Visible == false then
-		v16:SetVisible(false)
-	end
+	if opts.Visible == false then api:SetVisible(false) end
+	if opts.Collapsed then api:SetOpen(false) end
 
-	if v1.Collapsed then
-		v16:SetOpen(false)
-	end
-
-	table.insert(arg1.Panels, v16)
-	return v16
+	table.insert(self.Panels, api)
+	return api
 end
 
-tbl6.HotkeyEntries = {}
-tbl6.HotkeysEnabled = false
+Library.HotkeyEntries = {}
+Library.HotkeysEnabled = false
 
-function tbl6:RegisterHotkey(arg2)
-	table.insert(self.HotkeyEntries, arg2)
+function Library:RegisterHotkey(getter)
+	table.insert(self.HotkeyEntries, getter)
 	self:RefreshHotkeys()
-	return arg2
+	return getter
 end
 
-function tbl6:CreateHotkeyPanel(arg2)
-	if self.HotkeyGui then
-		return self.HotkeyPanel
+function Library:CreateHotkeyPanel(opts)
+	if self.HotkeyGui then return self.HotkeyPanel end
+	opts = opts or {}
+
+	local gui = New("ScreenGui", {
+		Name = "FacilityHotkeys",
+		ResetOnSpawn = false,
+		IgnoreGuiInset = true,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		AutoLocalize = false,
+		DisplayOrder = 998,
+		Enabled = false,
+	})
+	ParentGui(gui)
+
+	local panel = New("Frame", {
+		Size = UDim2.fromOffset(opts.Width or 180, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		Position = opts.Position or UDim2.fromOffset(18, 90),
+		BackgroundColor3 = Theme.Section,
+		BorderSizePixel = 0,
+		Active = true,
+		Parent = gui,
+	})
+	Corner(panel, 8)
+	Stroke(panel, Theme.SectionBorder)
+	local inner = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Parent = panel,
+	})
+	List(inner, 0)
+
+	local header = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 32),
+		BackgroundTransparency = 1,
+		Parent = inner,
+	})
+	Pad(header, 0, 11, 0, 11)
+	local icon = AttachIcon(header, opts.Icon or "keyboard", Theme.TextBright, 14)
+	local inset = icon and 20 or 0
+	if icon then
+		icon.AnchorPoint = Vector2.new(0, 0.5)
+		icon.Position = UDim2.new(0, 0, 0.5, 0)
 	end
+	local title = Label(header, opts.Title or "hotkeys", Theme.TextBright, Theme.TextSize, Theme.FontMedium)
+	title.Position = UDim2.fromOffset(inset, 0)
+	title.Size = UDim2.new(1, -inset, 1, 0)
 
-	local v1 = arg2 or {}
-	local v2 = func8(
-		"ScreenGui",
-		{
-			Name = func(),
-			ResetOnSpawn = false,
-			IgnoreGuiInset = true,
-			ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-			AutoLocalize = false,
-			DisplayOrder = 2147483627,
-			Enabled = false
-		}
-	)
-	func2(v2)
-	local v3 = func8(
-		"Frame",
-		{
-			Size = UDim2.fromOffset(v1.Width or 180, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			Position = v1.Position or UDim2.fromOffset(18, 90),
-			BackgroundColor3 = tbl.Section,
-			BorderSizePixel = 0,
-			Active = true,
-			Parent = v2,
-			ThemeTag = {BackgroundColor3 = "Section"}
-		}
-	)
-	func9(v3, 8)
-	func10(v3, tbl.SectionBorder)
-	local v4 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			Parent = v3
-		}
-	)
-	func12(v4, 0)
-	local v5 = func8(
-		"Frame",
-		{Size = UDim2.new(1, 0, 0, 32), BackgroundTransparency = 1, Parent = v4}
-	)
-	func11(v5, 0, 11, 0, 11)
-	local v6 = func26(v5, v1.Icon or "keyboard", tbl.TextBright, 14)
-	local v7 = v6 and 20 or 0
+	New("Frame", {
+		Size = UDim2.new(1, 0, 0, 1),
+		BackgroundColor3 = Theme.BorderSoft,
+		BorderSizePixel = 0,
+		LayoutOrder = 2,
+		Parent = inner,
+	})
 
-	if v6 then
-		v6.AnchorPoint = Vector2.new(0, 0.5)
-		v6.Position = UDim2.new(0, 0, 0.5, 0)
-	end
+	local body = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		LayoutOrder = 3,
+		Parent = inner,
+	})
+	Pad(body, 8, 11, 9, 11)
 
-	local v8 = func13(v5, v1.Title or "hotkeys", tbl.TextBright, tbl.TextSize, tbl.FontMedium)
-	v8.Position = UDim2.fromOffset(v7, 0)
-	v8.Size = UDim2.new(1, -v7, 1, 0)
-	func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 1),
-			BackgroundColor3 = tbl.BorderSoft,
-			BorderSizePixel = 0,
-			LayoutOrder = 2,
-			Parent = v4,
-			ThemeTag = {BackgroundColor3 = "BorderSoft"}
-		}
-	)
-	local v9 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			LayoutOrder = 3,
-			Parent = v4
-		}
-	)
-	func11(v9, 8, 11, 9, 11)
-	local v10 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 1,
-			Parent = v9
-		}
-	)
-	func12(v10, 4)
-	local Position
-	local Position1
-	local connection1
-	local connection2
-	local connection = v3.InputBegan:Connect(function(input)
-		if
-			input.UserInputType ~= Enum.UserInputType.MouseButton1
-				and input.UserInputType ~= Enum.UserInputType.Touch
-		then
-			return
-		end
+	local rows = New("Frame", {
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Parent = body,
+	})
+	List(rows, 4)
 
-		Position = input.Position
-		Position1 = v3.Position
-		connection1 = UserInputService.InputChanged:Connect(function(input)
-			if
-				input.UserInputType ~= Enum.UserInputType.MouseMovement
-					and input.UserInputType ~= Enum.UserInputType.Touch
-			then
-				return
-			end
-
-			local v1 = input.Position - Position
-			v3.Position = UDim2.new(
-				Position1.X.Scale,
-				Position1.X.Offset + v1.X,
-				Position1.Y.Scale,
-				Position1.Y.Offset + v1.Y
-			)
+	local origin, startPos, moveConn, endConn
+	Track(panel.InputBegan:Connect(function(input)
+		if input.UserInputType ~= Enum.UserInputType.MouseButton1
+			and input.UserInputType ~= Enum.UserInputType.Touch then return end
+		origin = input.Position
+		startPos = panel.Position
+		moveConn = UserInputService.InputChanged:Connect(function(move)
+			if move.UserInputType ~= Enum.UserInputType.MouseMovement
+				and move.UserInputType ~= Enum.UserInputType.Touch then return end
+			local delta = move.Position - origin
+			panel.Position = UDim2.new(
+				startPos.X.Scale, startPos.X.Offset + delta.X,
+				startPos.Y.Scale, startPos.Y.Offset + delta.Y)
 		end)
-		connection2 = UserInputService.InputEnded:Connect(function(input1)
-			if input1.UserInputType ~= input.UserInputType then
-				return
-			end
-
-			if connection1 then
-				connection1:Disconnect()
-				connection1 = nil
-			end
-
-			if connection2 then
-				connection2:Disconnect()
-				connection2 = nil
-			end
+		endConn = UserInputService.InputEnded:Connect(function(ended)
+			if ended.UserInputType ~= input.UserInputType then return end
+			if moveConn then moveConn:Disconnect() moveConn = nil end
+			if endConn then endConn:Disconnect() endConn = nil end
 		end)
-	end)
-	table.insert(tbl6.Connections, connection)
-	self.HotkeyGui = v2
-	self.HotkeyPanel = v3
-	self.HotkeyRows = v10
-	return v3
+	end))
+
+	self.HotkeyGui = gui
+	self.HotkeyPanel = panel
+	self.HotkeyRows = rows
+	return panel
 end
 
-function tbl6:RefreshHotkeys()
-	if not self.HotkeyGui or not self.HotkeysEnabled then
-		return
+function Library:RefreshHotkeys()
+	if not self.HotkeyGui or not self.HotkeysEnabled then return end
+
+	local rows = self.HotkeyRows
+	for _, child in ipairs(rows:GetChildren()) do
+		if child:IsA("Frame") then child:Destroy() end
 	end
 
-	local HotkeyRows = self.HotkeyRows
-	local num = 0
-
-	for _, child in ipairs(HotkeyRows:GetChildren()) do
-		if child:IsA("Frame") then
-			child:Destroy()
-		end
-	end
-
-	for i = #self.HotkeyEntries, 1, -1 do
-		local ok, result = pcall(self.HotkeyEntries[i])
+	local shown = 0
+	for index = #self.HotkeyEntries, 1, -1 do
+		local ok, data = pcall(self.HotkeyEntries[index])
 		if not ok then
-			table.remove(self.HotkeyEntries, i)
-		elseif type(result) == "table" and result.Visible and result.Key and result.Key ~= "" then
-			num = num + 1
-			local v1 = result.Active and tbl.Accent or tbl.TextDim
-			local v2 = func8(
-				"Frame",
-				{
-					Size = UDim2.new(1, 0, 0, 16),
-					BackgroundTransparency = 1,
-					LayoutOrder = num,
-					Parent = HotkeyRows
-				}
-			)
-			local v3 = func13(v2, result.Label or "action", v1, tbl.TextSize - 1)
-			v3.Size = UDim2.new(1, -52, 1, 0)
-			v3.TextTruncate = Enum.TextTruncate.AtEnd
-			local v4 = func13(v2, result.Key, v1, tbl.TextSize - 1)
-			v4.AnchorPoint = Vector2.new(1, 0)
-			v4.Position = UDim2.fromScale(1, 0)
-			v4.Size = UDim2.fromOffset(50, 16)
-			v4.TextXAlignment = Enum.TextXAlignment.Right
+			table.remove(self.HotkeyEntries, index)
+		elseif type(data) == "table" and data.Visible and data.Key and data.Key ~= "" then
+			shown = shown + 1
+			local color = data.Active and Theme.Accent or Theme.TextDim
+
+			local row = New("Frame", {
+				Size = UDim2.new(1, 0, 0, 16),
+				BackgroundTransparency = 1,
+				LayoutOrder = shown,
+				Parent = rows,
+			})
+
+			local label = Label(row, data.Label or "action", color, Theme.TextSize - 1)
+			label.Size = UDim2.new(1, -52, 1, 0)
+			label.TextTruncate = Enum.TextTruncate.AtEnd
+
+			local key = Label(row, data.Key, color, Theme.TextSize - 1)
+			key.AnchorPoint = Vector2.new(1, 0)
+			key.Position = UDim2.fromScale(1, 0)
+			key.Size = UDim2.fromOffset(50, 16)
+			key.TextXAlignment = Enum.TextXAlignment.Right
 		end
 	end
 
-	self.HotkeyPanel.Visible = num > 0
+	self.HotkeyPanel.Visible = shown > 0
 end
 
-function tbl6.SetHotkeysVisible(arg1, arg2)
-	arg1.HotkeysEnabled = arg2 and true or false
-
-	if arg1.HotkeysEnabled then
-		arg1:CreateHotkeyPanel()
-	end
-
-	if arg1.HotkeyGui then
-		arg1.HotkeyGui.Enabled = arg1.HotkeysEnabled
-	end
-
-	arg1:RefreshHotkeys()
-	return arg1.HotkeysEnabled
+function Library:SetHotkeysVisible(state)
+	self.HotkeysEnabled = state and true or false
+	if self.HotkeysEnabled then self:CreateHotkeyPanel() end
+	if self.HotkeyGui then self.HotkeyGui.Enabled = self.HotkeysEnabled end
+	self:RefreshHotkeys()
+	return self.HotkeysEnabled
 end
 
-tbl6.CursorEnabled = false
+Library.CursorEnabled = false
 
-function tbl6:CreateCursor(arg2)
-	if self.CursorGui then
-		return self.CursorGui
+function Library:CreateCursor(opts)
+	if self.CursorGui then return self.CursorGui end
+	opts = opts or {}
+
+	local length = opts.Length or 9
+	local thickness = opts.Thickness or 2
+	local gap = opts.Gap or 4
+
+	local gui = New("ScreenGui", {
+		Name = "FacilityCursor",
+		ResetOnSpawn = false,
+		IgnoreGuiInset = true,
+		AutoLocalize = false,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		DisplayOrder = 1002,
+		Enabled = false,
+	})
+	ParentGui(gui)
+
+	local holder = New("Frame", {
+		Size = UDim2.fromOffset(1, 1),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundTransparency = 1,
+		Parent = gui,
+	})
+
+	local function bar(anchor, position, size)
+		local piece = New("Frame", {
+			Size = size,
+			AnchorPoint = anchor,
+			Position = position,
+			BackgroundColor3 = opts.Color or Theme.Accent,
+			BorderSizePixel = 0,
+			Parent = holder,
+		})
+		Corner(piece, 1)
+		return piece
 	end
 
-	local v1 = arg2 or {}
-	local v2 = v1.Length or 9
-	local v3 = v1.Thickness or 2
-	local v4 = v1.Gap or 4
-	local v5 = func8(
-		"ScreenGui",
-		{
-			Name = func(),
-			ResetOnSpawn = false,
-			IgnoreGuiInset = true,
-			AutoLocalize = false,
-			ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-			DisplayOrder = 2147483647,
-			Enabled = false
-		}
-	)
-	func2(v5)
-	local v6 = func8(
-		"Frame",
-		{
-			Size = UDim2.fromOffset(1, 1),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundTransparency = 1,
-			Parent = v5
-		}
-	)
+	bar(Vector2.new(1, 0.5), UDim2.new(0.5, -gap, 0.5, 0), UDim2.fromOffset(length, thickness))
+	bar(Vector2.new(0, 0.5), UDim2.new(0.5, gap, 0.5, 0), UDim2.fromOffset(length, thickness))
+	bar(Vector2.new(0.5, 1), UDim2.new(0.5, 0, 0.5, -gap), UDim2.fromOffset(thickness, length))
+	bar(Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0.5, gap), UDim2.fromOffset(thickness, length))
 
-	local function func1(arg1, arg2, arg3)
-		local v2 = func8(
-			"Frame",
-			{
-				Size = arg3,
-				AnchorPoint = arg1,
-				Position = arg2,
-				BackgroundColor3 = v1.Color or tbl.Accent,
-				BorderSizePixel = 0,
-				Parent = v6
-			}
-		)
-		func9(v2, 1)
-		return v2
+	if opts.Dot ~= false then
+		bar(Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(thickness, thickness))
 	end
 
-	func1(Vector2.new(1, 0.5), UDim2.new(0.5, -v4, 0.5, 0), UDim2.fromOffset(v2, v3))
-	func1(Vector2.new(0, 0.5), UDim2.new(0.5, v4, 0.5, 0), UDim2.fromOffset(v2, v3))
-	func1(Vector2.new(0.5, 1), UDim2.new(0.5, 0, 0.5, -v4), UDim2.fromOffset(v3, v2))
-	func1(Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0.5, v4), UDim2.fromOffset(v3, v2))
-
-	if v1.Dot ~= false then
-		func1(Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(v3, v3))
-	end
-
-	local function func3()
-		if not v5.Enabled then
-			return
+	Track(RunService.RenderStepped:Connect(function()
+		if not gui.Enabled then return end
+		local position = UserInputService:GetMouseLocation()
+		if not gui.IgnoreGuiInset then
+			position = position - GuiService:GetGuiInset()
 		end
+		holder.Position = UDim2.fromOffset(position.X, position.Y)
+	end))
 
-		local MouseLocation = UserInputService:GetMouseLocation()
-
-		if not v5.IgnoreGuiInset then
-			MouseLocation = MouseLocation - GuiService:GetGuiInset()
-		end
-
-		v6.Position = UDim2.fromOffset(MouseLocation.X, MouseLocation.Y)
-	end
-
-	local connection = UserInputService.InputChanged:Connect(function(input)
-		if
-			input.UserInputType == Enum.UserInputType.MouseMovement
-				or input.UserInputType == Enum.UserInputType.Touch
-		then
-			func3()
-		end
-	end)
-	table.insert(tbl6.Connections, connection)
-	local v7 = "FacilityCursor_" .. func(6)
-	pcall(function()
-		RunService:BindToRenderStep(v7, Enum.RenderPriority.Last.Value, func3)
-	end)
-	self.CursorBind = v7
-	self.CursorGui = v5
-	self.CursorHolder = v6
-	return v5
+	self.CursorGui = gui
+	self.CursorHolder = holder
+	return gui
 end
 
-function tbl6:RefreshCursor()
-	if not self.CursorGui then
-		return
-	end
+function Library:RefreshCursor()
+	if not self.CursorGui then return end
 	self.CursorGui.Enabled = self.CursorEnabled and self.Open
 end
 
-function tbl6:SetCursor(arg2, arg3)
-	self.CursorEnabled = arg2 and true or false
-
-	if self.CursorEnabled then
-		self:CreateCursor(arg3)
-	end
-
+function Library:SetCursor(state, opts)
+	self.CursorEnabled = state and true or false
+	if self.CursorEnabled then self:CreateCursor(opts) end
 	self:RefreshCursor()
 	return self.CursorEnabled
 end
 
-function tbl6.ServerBrowser(arg1, arg2)
-	if arg1.ServerBrowserApi then
-		return arg1.ServerBrowserApi
-	end
-
-	local v1 = arg2 or {}
-	local HttpService = game:GetService("HttpService")
-	local TeleportService = game:GetService("TeleportService")
-	local LocalPlayer = Players.LocalPlayer
-	local v2 = v1.PlaceId or game.PlaceId
-	local v3 = func8(
-		"ScreenGui",
-		{
-			Name = func(),
-			ResetOnSpawn = false,
-			IgnoreGuiInset = true,
-			AutoLocalize = false,
-			ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-			DisplayOrder = 2147483622,
-			Enabled = false
-		}
-	)
-	func2(v3)
-	local v4 = func8(
-		"Frame",
-		{
-			Size = UDim2.fromOffset(v1.Width or 340, v1.Height or 420),
-			Position = v1.Position or UDim2.new(0.5, -170, 0.5, -210),
-			BackgroundColor3 = tbl.Window,
-			BorderSizePixel = 0,
-			Active = true,
-			Parent = v3,
-			ThemeTag = {BackgroundColor3 = "Window"}
-		}
-	)
-	func9(v4, 10)
-	func10(v4, tbl.WindowBorder)
-	local v5 = func8(
-		"Frame",
-		{
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Size = UDim2.new(1, 35, 1.096, 35),
-			Position = UDim2.fromScale(0.5, 0.5),
-			BackgroundTransparency = 1,
-			Parent = v4
-		}
-	)
-	func8(
-		"ImageLabel",
-		{
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundTransparency = 1,
-			ZIndex = 0,
-			Image = "rbxassetid://5587865193",
-			ImageColor3 = Color3.fromRGB(20, 20, 20),
-			Size = UDim2.new(1.6, 0, 1.3, 0),
-			Position = UDim2.fromScale(0.5, 0.5),
-			ImageTransparency = 0.5,
-			Parent = v5
-		}
-	)
-	local v6 = func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 40),
-			BackgroundColor3 = tbl.TopBar,
-			BorderSizePixel = 0,
-			Parent = v4,
-			ThemeTag = {BackgroundColor3 = "TopBar"}
-		}
-	)
-	func9(v6, 10)
-	func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 12),
-			Position = UDim2.fromOffset(0, 28),
-			BackgroundColor3 = tbl.TopBar,
-			BorderSizePixel = 0,
-			Parent = v6,
-			ThemeTag = {BackgroundColor3 = "TopBar"}
-		}
-	)
-	func8(
-		"Frame",
-		{
-			Size = UDim2.new(1, 0, 0, 1),
-			Position = UDim2.fromOffset(0, 39),
-			BackgroundColor3 = tbl.BorderSoft,
-			BorderSizePixel = 0,
-			Parent = v6,
-			ThemeTag = {BackgroundColor3 = "BorderSoft"}
-		}
-	)
-	local v7 = func13(v6, v1.Title or "servers", tbl.TextBright, tbl.TextSize + 1, tbl.FontMedium)
-	v7.Position = UDim2.fromOffset(14, 0)
-	v7.Size = UDim2.new(1, -90, 1, 0)
-	local v8 = func13(v6, "", tbl.TextDim, 11)
-	v8.AnchorPoint = Vector2.new(1, 0.5)
-	v8.Position = UDim2.new(1, -66, 0.5, 0)
-	v8.Size = UDim2.fromOffset(120, 14)
-	v8.TextXAlignment = Enum.TextXAlignment.Right
-	local v9 = func8(
-		"TextButton",
-		{
-			Size = UDim2.fromOffset(22, 22),
-			AnchorPoint = Vector2.new(1, 0.5),
-			Position = UDim2.new(1, -38, 0.5, 0),
-			BackgroundTransparency = 1,
-			AutoButtonColor = false,
-			Text = "",
-			Parent = v6
-		}
-	)
-	local v10 = func26(v9, "refresh-cw", tbl.TextDim, 15)
-
-	if v10 then
-		v10.AnchorPoint = Vector2.new(0.5, 0.5)
-		v10.Position = UDim2.fromScale(0.5, 0.5)
-	end
-
-	local v11 = func8(
-		"TextButton",
-		{
-			Size = UDim2.fromOffset(22, 22),
-			AnchorPoint = Vector2.new(1, 0.5),
-			Position = UDim2.new(1, -12, 0.5, 0),
-			BackgroundTransparency = 1,
-			AutoButtonColor = false,
-			Text = "",
-			Parent = v6
-		}
-	)
-	local tbl1 = {}
-
-	for i = 1, 2 do
-		local v12 = func8(
-			"Frame",
-			{
-				Size = UDim2.fromOffset(13, 2),
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(0.5, 0.5),
-				Rotation = i == 1 and 45 or -45,
-				BackgroundColor3 = tbl.TextDim,
-				BorderSizePixel = 0,
-				Parent = v11,
-				ThemeTag = {BackgroundColor3 = "TextDim"}
-			}
-		)
-		func8("UICorner", {CornerRadius = UDim.new(0, 1), Parent = v12})
-		func8("UICorner", {CornerRadius = UDim.new(0, 1), Parent = v12})
-		tbl1[i] = v12
-	end
-
-	local tbl2 = {
-		Size = UDim2.new(1, -20, 1, -54),
-		Position = UDim2.fromOffset(10, 48),
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		CanvasSize = UDim2.new()
-	}
-
-	tbl2.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	tbl2.ScrollBarThickness = 3
-	tbl2.ScrollBarImageColor3 = tbl.AccentDim
-	tbl2.ScrollBarImageTransparency = 0.3
-	tbl2.VerticalScrollBarInset = Enum.ScrollBarInset.None
-	tbl2.Parent = v4
-	tbl2.ThemeTag = {ScrollBarImageColor3 = "AccentDim"}
-	local v13 = func8("ScrollingFrame", tbl2)
-	func12(v13, 6)
-	func11(v13, 2, 8, 2, 2)
-	local tbl3 = {Gui = v3, Frame = v4, Open = false}
-	local flag = false
-
-	local function func1()
-		for _, child in ipairs(v13:GetChildren()) do
-			if child:IsA("Frame") then
-				child:Destroy()
-			end
-		end
-	end
-
-	local function func3(arg1, arg2)
-		local v3 = func8(
-			"Frame",
-			{
-				Size = UDim2.new(1, 0, 0, 44),
-				BackgroundColor3 = tbl.Section,
-				BorderSizePixel = 0,
-				LayoutOrder = arg2,
-				Parent = v13,
-				ThemeTag = {BackgroundColor3 = "Section"}
-			}
-		)
-		func9(v3, 6)
-		func10(v3, tbl.SectionBorder)
-		local v4 = func13(
-			v3,
-			string.format("%d / %d players", arg1.playing or 0, arg1.maxPlayers or 0),
-			tbl.TextBright
-		)
-		v4.Position = UDim2.fromOffset(12, 6)
-		v4.Size = UDim2.new(1, -90, 0, 16)
-		local v5 = arg1.ping or 0
-		local TextCode = tbl.TextCode
-
-		if v5 > 150 then
-			TextCode = tbl.Danger
-		elseif v5 > 80 then
-			TextCode = tbl.TextMarked
-		end
-
-		local v6 = func13(
-			v3,
-			string.format("%d ms  -  %d fps", math.floor(v5), math.floor(arg1.fps or 0)),
-			TextCode,
-			11
-		)
-		v6.Position = UDim2.fromOffset(12, 23)
-		v6.Size = UDim2.new(1, -90, 0, 14)
-		local v7 = func8(
-			"Frame",
-			{
-				Size = UDim2.fromOffset(62, 26),
-				AnchorPoint = Vector2.new(1, 0.5),
-				Position = UDim2.new(1, -10, 0.5, 0),
-				BackgroundColor3 = tbl.Accent,
-				BorderSizePixel = 0,
-				Parent = v3,
-				ThemeTag = {BackgroundColor3 = "Accent"}
-			}
-		)
-		func9(v7, 6)
-		local connection = func8(
-			"TextButton",
-			{
-				Size = UDim2.fromScale(1, 1),
-				BackgroundTransparency = 1,
-				AutoButtonColor = false,
-				Text = "join",
-				TextColor3 = Color3.fromRGB(40, 32, 34),
-				TextSize = tbl.TextSize,
-				Font = tbl.FontMedium,
-				Parent = v7
-			}
-		).Activated:Connect(function()
-			tbl6:Notify(v1.Title or "servers", "teleporting...", 3)
-
-			if v1.OnJoin then
-				tbl6:SafeCallback("server browser", v1.OnJoin, arg1.id, v2, arg1)
-				return
-			end
-
-			local ok, result = pcall(function()
-				TeleportService:TeleportToPlaceInstance(v2, arg1.id, LocalPlayer)
-			end)
-
-			if not ok then
-				tbl6:Error(v1.Title or "servers", tostring(result), 6)
-			end
-		end)
-		table.insert(tbl6.Connections, connection)
-	end
-
-	local function func4()
-		if flag then
-			return
-		end
-
-		flag = true
-		v8.Text = "loading..."
-		func1()
-		task.spawn(function()
-			local ok, result = pcall(function()
-				return
-					HttpService:JSONDecode(
-						game:HttpGet(
-							"https://games.roblox.com/v1/games/"
-								.. v2 .. "/servers/Public?sortOrder=Asc&limit=100"
-						)
-					)
-			end)
-
-			if not ok or type(result) ~= "table" or type(result.data) ~= "table" then
-				v8.Text = "request failed"
-				flag = false
-				return
-			end
-
-			local tbl = {}
-
-			for _, v3 in ipairs(result.data) do
-				if v2 ~= game.PlaceId or v3.id ~= game.JobId then
-					table.insert(tbl, v3)
-				end
-			end
-
-			table.sort(
-				tbl,
-				function(a, b)
-					return (a.ping or 999) < (b.ping or 999)
-				end
-			)
-			local num = 0
-
-			for _, v4 in ipairs(tbl) do
-				num = num + 1
-				func3(v4, num)
-
-				if num >= (v1.MaxRows or 40) then
-					break
-				end
-			end
-
-			v8.Text = num .. " servers"
-			flag = false
-		end)
-	end
-
-	local connection = v9.Activated:Connect(func4)
-	table.insert(tbl6.Connections, connection)
-	local connection1 = v9.MouseEnter:Connect(function()
-		if v10 then
-			TweenService:Create(v10, tweenInfo1 or tweenInfo, {ImageColor3 = tbl.Accent}):Play()
-		end
-	end)
-	table.insert(tbl6.Connections, connection1)
-	local connection2 = v9.MouseLeave:Connect(function()
-		if v10 then
-			TweenService:Create(v10, tweenInfo1 or tweenInfo, {ImageColor3 = tbl.TextDim}):Play()
-		end
-	end)
-	table.insert(tbl6.Connections, connection2)
-	local connection3 = v11.Activated:Connect(function()
-		tbl3:SetVisible(false)
-	end)
-	table.insert(tbl6.Connections, connection3)
-	local connection4 = v11.MouseEnter:Connect(function()
-		for _, v1 in ipairs(tbl1) do
-			TweenService:Create(v1, tweenInfo1 or tweenInfo, {BackgroundColor3 = tbl.Danger}):Play()
-		end
-	end)
-	table.insert(tbl6.Connections, connection4)
-	local connection5 = v11.MouseLeave:Connect(function()
-		for _, v1 in ipairs(tbl1) do
-			TweenService:Create(v1, tweenInfo1 or tweenInfo, {BackgroundColor3 = tbl.TextDim})
-				:Play()
-		end
-	end)
-	table.insert(tbl6.Connections, connection5)
-	local flag1 = false
-	local Position
-	local Position1
-	local v14
-	local connection6 = v6.InputBegan:Connect(function(input)
-		if
-			input.UserInputType ~= Enum.UserInputType.MouseButton1
-				and input.UserInputType ~= Enum.UserInputType.Touch
-		then
-			return
-		end
-
-		if flag1 then
-			return
-		end
-
-		flag1 = true
-		v14 = input
-		Position = input.Position
-		Position1 = v4.Position
-		input.Changed:Connect(function()
-			if input.UserInputState == Enum.UserInputState.End then
-				flag1 = false
-				v14 = nil
-			end
-		end)
-	end)
-	table.insert(tbl6.Connections, connection6)
-	local connection7 = UserInputService.InputChanged:Connect(function(input)
-		if not flag1 then
-			return
-		end
-
-		if input ~= v14 and input.UserInputType ~= Enum.UserInputType.MouseMovement then
-			return
-		end
-
-		if
-			input.UserInputType ~= Enum.UserInputType.MouseMovement
-				and input.UserInputType ~= Enum.UserInputType.Touch
-		then
-			return
-		end
-
-		local v1 = input.Position - Position
-		v4.Position = UDim2.new(
-			Position1.X.Scale,
-			Position1.X.Offset + v1.X,
-			Position1.Y.Scale,
-			Position1.Y.Offset + v1.Y
-		)
-	end)
-	table.insert(tbl6.Connections, connection7)
-
-	function tbl3:SetVisible(arg2)
-		self.Open = arg2 and true or false
-		v3.Enabled = self.Open
-
-		if self.Open and #v13:GetChildren() <= 2 then
-			func4()
-		end
-	end
-
-	function tbl3:Toggle()
-		self:SetVisible(not self.Open)
-	end
-
-	function tbl3.Refresh(_)
-		func4()
-	end
-
-	arg1.ServerBrowserApi = tbl3
-	return tbl3
-end
-
-function tbl6:ToggleUI(arg2)
-	local v1 = arg2
-
-	if arg2 == nil then
-		v1 = not self.Open
-	end
-
-	self.Open = v1
-
+function Library:ToggleUI(state)
+	if state == nil then state = not self.Open end
+	self.Open = state
 	for _, window in ipairs(self.Windows) do
-		window:SetVisible(v1)
+		window:SetVisible(state)
 	end
-
 	self:RefreshCursor()
 	return self.Open
 end
 
-function tbl6:CreateMobileButton(arg2)
-	if self.MobileGui then
-		return self.MobileButton
-	end
+function Library:CreateMobileButton(opts)
+	if self.MobileGui then return self.MobileButton end
+	opts = opts or {}
 
-	local v1 = arg2 or {}
-	local v2 = func8(
-		"ScreenGui",
-		{
-			Name = func(),
-			ResetOnSpawn = false,
-			IgnoreGuiInset = true,
-			ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-			AutoLocalize = false,
-			DisplayOrder = 2147483632
-		}
-	)
-	func2(v2)
-	local v3 = func8(
-		"TextButton",
-		{
-			Size = UDim2.fromOffset(v1.Size or 44, v1.Size or 44),
-			Position = v1.Position or UDim2.new(0, 18, 0.5, -22),
-			BackgroundColor3 = tbl.Section,
-			AutoButtonColor = false,
-			Text = "",
-			BorderSizePixel = 0,
-			Parent = v2,
-			ThemeTag = {BackgroundColor3 = "Section"}
-		}
-	)
-	func8("UICorner", {CornerRadius = UDim.new(0, 12), Parent = v3})
-	func8("UICorner", {CornerRadius = UDim.new(0, 12), Parent = v3})
-	func10(v3, tbl.Border)
+	local gui = New("ScreenGui", {
+		Name = "FacilityToggle",
+		ResetOnSpawn = false,
+		IgnoreGuiInset = true,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		AutoLocalize = false,
+		DisplayOrder = 1001,
+	})
+	ParentGui(gui)
 
+	local button = New("TextButton", {
+		Size = UDim2.fromOffset(opts.Size or 44, opts.Size or 44),
+		Position = opts.Position or UDim2.new(0, 18, 0.5, -22),
+		BackgroundColor3 = Theme.Section,
+		AutoButtonColor = false,
+		Text = "",
+		BorderSizePixel = 0,
+		Parent = gui,
+	})
+	Corner(button, 12)
+	Stroke(button, Theme.Border)
 	for i = 1, 3 do
-		local v4 = func8(
-			"Frame",
-			{
-				Size = UDim2.fromOffset(18, 2),
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.new(0.5, 0, 0.5, (i - 2) * 6),
-				BackgroundColor3 = tbl.Accent,
-				BorderSizePixel = 0,
-				Parent = v3,
-				ThemeTag = {BackgroundColor3 = "Accent"}
-			}
-		)
-		func8("UICorner", {CornerRadius = UDim.new(0, 1), Parent = v4})
-		func8("UICorner", {CornerRadius = UDim.new(0, 1), Parent = v4})
+		local bar = New("Frame", {
+			Size = UDim2.fromOffset(18, 2),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(0.5, 0, 0.5, (i - 2) * 6),
+			BackgroundColor3 = Theme.Accent,
+			BorderSizePixel = 0,
+			Parent = button,
+		})
+		Corner(bar, 1)
 	end
 
-	local flag1
-	local Position
-	local Position1
-	local connection1
-	local connection2
-	local flag = false
-	local num = 0
-	local connection = v3.InputBegan:Connect(function(input)
-		if
-			input.UserInputType ~= Enum.UserInputType.MouseButton1
-				and input.UserInputType ~= Enum.UserInputType.Touch
-		then
-			return
-		end
-
-		if flag then
-			return
-		end
-
-		flag = true
-		flag1 = false
-		Position = input.Position
-		Position1 = v3.Position
-		TweenService:Create(v3, tweenInfo1 or tweenInfo, {BackgroundColor3 = tbl.FieldHover}):Play()
-		connection1 = UserInputService.InputChanged:Connect(function(input)
-			if
-				input.UserInputType ~= Enum.UserInputType.MouseMovement
-					and input.UserInputType ~= Enum.UserInputType.Touch
-			then
-				return
-			end
-
-			local v1 = input.Position - Position
-
-			if math.abs(v1.X) > 6 or math.abs(v1.Y) > 6 then
-				flag1 = true
-			end
-
-			v3.Position = UDim2.new(
-				Position1.X.Scale,
-				Position1.X.Offset + v1.X,
-				Position1.Y.Scale,
-				Position1.Y.Offset + v1.Y
-			)
+	local moved, origin, startPos, moveConn, endConn
+	Track(button.InputBegan:Connect(function(input)
+		if input.UserInputType ~= Enum.UserInputType.MouseButton1
+			and input.UserInputType ~= Enum.UserInputType.Touch then return end
+		moved = false
+		origin = input.Position
+		startPos = button.Position
+		Tween(button, { BackgroundColor3 = Theme.FieldHover }, EASE_FAST)
+		moveConn = UserInputService.InputChanged:Connect(function(move)
+			if move.UserInputType ~= Enum.UserInputType.MouseMovement
+				and move.UserInputType ~= Enum.UserInputType.Touch then return end
+			local delta = move.Position - origin
+			if math.abs(delta.X) > 6 or math.abs(delta.Y) > 6 then moved = true end
+			button.Position = UDim2.new(
+				startPos.X.Scale, startPos.X.Offset + delta.X,
+				startPos.Y.Scale, startPos.Y.Offset + delta.Y)
 		end)
-		connection2 = UserInputService.InputEnded:Connect(function(input)
-			if
-				input.UserInputType ~= Enum.UserInputType.MouseButton1
-					and input.UserInputType ~= Enum.UserInputType.Touch
-			then
-				return
-			end
-
-			if connection1 then
-				connection1:Disconnect()
-				connection1 = nil
-			end
-
-			if connection2 then
-				connection2:Disconnect()
-				connection2 = nil
-			end
-
-			flag = false
-			TweenService:Create(v3, tweenInfo1 or tweenInfo, {BackgroundColor3 = tbl.Section})
-				:Play()
-
-			if not flag1 and tick() - num > 0.25 then
-				num = tick()
-				tbl6:ToggleUI()
-			end
+		endConn = UserInputService.InputEnded:Connect(function(ended)
+			if ended.UserInputType ~= input.UserInputType then return end
+			if moveConn then moveConn:Disconnect() moveConn = nil end
+			if endConn then endConn:Disconnect() endConn = nil end
+			Tween(button, { BackgroundColor3 = Theme.Section }, EASE_FAST)
+			if not moved then Library:ToggleUI() end
 		end)
-	end)
-	table.insert(tbl6.Connections, connection)
-	self.MobileGui = v2
-	self.MobileButton = v3
-	return v3
+	end))
+
+	self.MobileGui = gui
+	self.MobileButton = button
+	return button
 end
 
-function tbl6.SetMobileButtonVisible(arg1, arg2)
-	if not arg1.MobileGui then
-		if not arg2 then
-			return
-		end
-		arg1:CreateMobileButton()
+function Library:SetMobileButtonVisible(state)
+	if not self.MobileGui then
+		if not state then return end
+		self:CreateMobileButton()
 	end
-	arg1.MobileGui.Enabled = arg2 and true or false
+	self.MobileGui.Enabled = state and true or false
 end
 
-local connection = UserInputService.InputBegan:Connect(function(input, gameProcessed)
-	if gameProcessed or tbl6.Binding then
-		return
+Track(UserInputService.InputBegan:Connect(function(input, gpe)
+	if gpe or Library.Binding then return end
+	local hit = (Library.ToggleKey ~= nil and input.KeyCode == Library.ToggleKey)
+		or (Library.ToggleInput ~= nil and input.UserInputType == Library.ToggleInput)
+	if hit then
+		Library:ToggleUI()
 	end
-	if
-		tbl6.ToggleKey ~= nil and input.KeyCode == tbl6.ToggleKey
-			or tbl6.ToggleInput ~= nil and input.UserInputType == tbl6.ToggleInput
-	then
-		tbl6:ToggleUI()
+end))
+
+function Library:Destroy()
+	for _, conn in ipairs(self.Connections) do
+		pcall(function() conn:Disconnect() end)
 	end
-end)
-table.insert(tbl6.Connections, connection)
-
-function tbl6:Destroy()
-	if self.WatermarkApi then
-		pcall(function()
-			self.WatermarkApi:Destroy()
-		end)
-	end
-
-	pcall(function()
-		self:StopBlur()
-	end)
-	func7()
-	self.Glass = false
-
-	if self.MouseBind then
-		pcall(function()
-			RunService:UnbindFromRenderStep(self.MouseBind)
-		end)
-		self.MouseBind = nil
-	end
-
-	self:ReleaseMouse()
-
-	for _, connection in ipairs(self.Connections) do
-		pcall(function()
-			connection:Disconnect()
-		end)
-	end
-
 	table.clear(self.Connections)
-
-	for _, window in ipairs(self.Windows) do
-		window.Gui:Destroy()
+	for _, w in ipairs(self.Windows) do
+		w.Gui:Destroy()
 	end
-
 	table.clear(self.Windows)
-
-	if self.NotifyGui then
-		self.NotifyGui:Destroy()
-		self.NotifyGui = nil
+	if self.NotifyGui then self.NotifyGui:Destroy() self.NotifyGui = nil end
+	if self.MobileGui then self.MobileGui:Destroy() self.MobileGui = nil self.MobileButton = nil end
+	if self.CursorGui then self.CursorGui:Destroy() self.CursorGui = nil self.CursorHolder = nil end
+	if self.HotkeyGui then self.HotkeyGui:Destroy() self.HotkeyGui = nil self.HotkeyPanel = nil end
+	for index = #self.Panels, 1, -1 do
+		pcall(function() self.Panels[index].Gui:Destroy() end)
+		self.Panels[index] = nil
 	end
-
-	if self.MobileGui then
-		self.MobileGui:Destroy()
-		self.MobileGui = nil
-		self.MobileButton = nil
-	end
-
-	if self.CursorBind then
-		pcall(function()
-			RunService:UnbindFromRenderStep(self.CursorBind)
-		end)
-		self.CursorBind = nil
-	end
-
-	if self.CursorGui then
-		self.CursorGui:Destroy()
-		self.CursorGui = nil
-		self.CursorHolder = nil
-	end
-
-	if self.ServerBrowserApi then
-		pcall(function()
-			self.ServerBrowserApi.Gui:Destroy()
-		end)
-		self.ServerBrowserApi = nil
-	end
-
-	if self.HotkeyGui then
-		self.HotkeyGui:Destroy()
-		self.HotkeyGui = nil
-		self.HotkeyPanel = nil
-	end
-
-	for i = #self.Panels, 1, -1 do
-		pcall(function()
-			self.Panels[i].Gui:Destroy()
-		end)
-		self.Panels[i] = nil
-	end
-
 	table.clear(self.HotkeyEntries)
 	table.clear(self.Registry)
 	table.clear(self.Flags)
 end
 
-game:GetService("HttpService")
-local tbl16 = {}
-tbl16.Memory = {}
-tbl16.Native = typeof(writefile) == "function" and typeof(readfile) == "function"
+local HttpService = game:GetService("HttpService")
 
-function tbl16:MakeFolder(arg2)
-	if not self.Native then
-		return
-	end
-	if typeof(makefolder) == "function" then
-		if typeof(isfolder) == "function" then
-			local ok, result = pcall(isfolder, arg2)
-			if ok and not result then
-				pcall(makefolder, arg2)
-			end
-		end
+local FileSystem = {}
+FileSystem.Memory = {}
+FileSystem.Native = typeof(writefile) == "function" and typeof(readfile) == "function"
+
+function FileSystem:MakeFolder(path)
+	if not self.Native then return end
+	if typeof(makefolder) == "function" and typeof(isfolder) == "function" then
+		local ok, exists = pcall(isfolder, path)
+		if ok and not exists then pcall(makefolder, path) end
 	end
 end
 
-function tbl16.Write(arg1, arg2, arg3)
-	if arg1.Native and pcall(writefile, arg2, arg3) then
-		arg1.Memory[arg2] = nil
+function FileSystem:Write(path, text)
+	if self.Native and pcall(writefile, path, text) then
+		self.Memory[path] = nil
 		return true
 	end
-
-	arg1.Memory[arg2] = arg3
+	self.Memory[path] = text
 	return true
 end
 
-function tbl16.Read(arg1, arg2)
-	if arg1.Native and typeof(isfile) == "function" then
-		local ok, result = pcall(isfile, arg2)
-		if ok and result then
-			local ok1, result1 = pcall(readfile, arg2)
-			if ok1 then
-				return result1
-			end
+function FileSystem:Read(path)
+	if self.Native and typeof(isfile) == "function" then
+		local ok, exists = pcall(isfile, path)
+		if ok and exists then
+			local read, data = pcall(readfile, path)
+			if read then return data end
 		end
 	end
-	return arg1.Memory[arg2]
+	return self.Memory[path]
 end
 
-function tbl16.Delete(arg1, arg2)
-	if arg1.Native and typeof(delfile) == "function" then
-		pcall(delfile, arg2)
-	end
-	arg1.Memory[arg2] = nil
+function FileSystem:Delete(path)
+	if self.Native and typeof(delfile) == "function" then pcall(delfile, path) end
+	self.Memory[path] = nil
 end
 
-function tbl16.List(arg1, arg2)
-	local tbl = {}
-	local tbl1 = {}
-
-	if arg1.Native and typeof(listfiles) == "function" then
-		local ok, result = pcall(listfiles, arg2)
-		if ok and result then
-			for _, v1 in ipairs(result) do
-				local v2 = string.match(v1, "[^/\\]+$")
-				if v2 and not tbl1[v2] then
-					tbl1[v2] = true
-					table.insert(tbl, v2)
+function FileSystem:List(folder)
+	local names, seen = {}, {}
+	if self.Native and typeof(listfiles) == "function" then
+		local ok, files = pcall(listfiles, folder)
+		if ok and files then
+			for _, full in ipairs(files) do
+				local name = string.match(full, "[^/\\]+$")
+				if name and not seen[name] then
+					seen[name] = true
+					table.insert(names, name)
 				end
 			end
 		end
 	end
-
-	for k in pairs(arg1.Memory) do
-		if string.sub(k, 1, #arg2 + 1) == arg2 .. "/" then
-			local v3 = string.match(k, "[^/\\]+$")
-			if v3 and not tbl1[v3] then
-				tbl1[v3] = true
-				table.insert(tbl, v3)
+	for path in pairs(self.Memory) do
+		if string.sub(path, 1, #folder + 1) == folder .. "/" then
+			local name = string.match(path, "[^/\\]+$")
+			if name and not seen[name] then
+				seen[name] = true
+				table.insert(names, name)
 			end
 		end
 	end
-
-	table.sort(tbl)
-	return tbl
+	table.sort(names)
+	return names
 end
 
-function tbl6.BuildFolders(_, arg2)
-	local str = ""
-
-	for _, v1 in ipairs(string.split(arg2, "/")) do
-		local v2 = str == "" and v1 or str .. "/" .. v1
-		str = v2
-		tbl16:MakeFolder(v2)
+function Library:BuildFolders(folder)
+	local path = ""
+	for _, part in ipairs(string.split(folder, "/")) do
+		path = path == "" and part or (path .. "/" .. part)
+		FileSystem:MakeFolder(path)
 	end
-
-	tbl16:MakeFolder(arg2 .. "/configs")
-	tbl16:MakeFolder(arg2 .. "/settings")
-	return arg2
+	FileSystem:MakeFolder(folder .. "/configs")
+	FileSystem:MakeFolder(folder .. "/settings")
+	return folder
 end
 
-tbl6.FileSystem = tbl16
+Library.FileSystem = FileSystem
 
 if getgenv then
-	pcall(function()
-		getgenv().Facility = tbl6
-	end)
+	pcall(function() getgenv().Facility = Library end)
 end
+Library.SaveManager = Library:LoadAddon("SaveManager")
+Library.InterfaceManager = Library:LoadAddon("InterfaceManager")
+Library.ThemeManager = Library:LoadAddon("ThemeManager")
 
-tbl6.SaveManager = tbl6:LoadAddon("SaveManager")
-tbl6.InterfaceManager = tbl6:LoadAddon("InterfaceManager")
-tbl6.ThemeManager = tbl6:LoadAddon("ThemeManager")
-local ThemeManager = tbl6.ThemeManager
-
-local tbl17 = {
-	{"crimson", Color3.fromRGB(19, 19, 19), Color3.fromRGB(255, 24, 24)},
-	{"dark", Color3.fromRGB(24, 24, 26), Color3.fromRGB(96, 205, 255)},
-	{"onyx", Color3.fromRGB(10, 10, 10), Color3.fromRGB(235, 235, 235)},
-	{"emerald", Color3.fromRGB(14, 24, 19), Color3.fromRGB(52, 211, 153)},
-	{"toxic", Color3.fromRGB(12, 18, 10), Color3.fromRGB(166, 255, 0)},
-	{"noir", Color3.fromRGB(10, 8, 9), Color3.fromRGB(255, 92, 150)},
-	{"lagoon", Color3.fromRGB(8, 20, 30), Color3.fromRGB(34, 230, 222)}
-}
-
-if
-	type(ThemeManager) == "table"
-		and type(ThemeManager.Presets) == "table"
-		and type(ThemeManager.Order) == "table"
-then
-	for _, v4 in ipairs(tbl17) do
-		if not ThemeManager.Presets[v4[1]] then
-			ThemeManager.Presets[v4[1]] = {Bg = v4[2], Accent = v4[3]}
-			table.insert(ThemeManager.Order, v4[1])
-		end
-	end
-end
-
-return tbl6
+return Library
